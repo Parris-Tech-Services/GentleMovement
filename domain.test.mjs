@@ -56,3 +56,15 @@ test('archive import preserves unrelated programmes, advice and history and expl
  const next=mergeImportedArchive(old,candidate,true);
  assert.deepEqual(next.custom.map(p=>p.id),['archive-old','archive-2026-01-01-0']);assert.equal(next.custom[1].name,'New');assert.deepEqual(next.advice,old.advice);assert.equal(next.history,old.history);assert.equal(next.settings.voiceProvider,'browser');assert.equal(next.settings.voice,true);assert.equal(old.settings.voiceProvider,'elevenlabs');assert.throws(()=>mergeImportedArchive({...old,session:{}},candidate,true));
 });
+
+test('import explicitly saves an unfinished session as partial without adding completed movements',()=>{
+ const session={id:'unfinished',programme:'old',started:1,index:1,step:2,holdSeconds:12,results:[{name:'First',status:'complete'}],before:4,autoUntil:5000,timer:{end:5000}};
+ const old={session,history:[{id:'existing'}],custom:[],advice:[],settings:{voiceProvider:'elevenlabs'}};
+ const previousProgramme={id:'old',exercises:[{name:'First'},{name:'Second'}]};
+ const candidate=validateArchive({version:1,programmes:[{date:'2026-12-08',name:'New',exercises:[{name:'Test',text:'Test',reps:2}]}]});
+ assert.throws(()=>mergeImportedArchive(old,candidate,true));
+ const result=mergeImportedArchive(old,candidate,true,{savePartial:true,previousProgramme,now:6000});
+ assert.equal(result.session,null);assert.equal(result.history.length,2);assert.equal(result.active,candidate.programmes[0].id);
+ const saved=result.history[1];assert.equal(saved.status,'partial');assert.equal(saved.after,null);assert.equal(saved.timer,null);assert.equal(saved.autoUntil,null);assert.equal(saved.ended,6000);assert.deepEqual(saved.results,session.results);assert.deepEqual(saved.interruptedExercise,{name:'Second',steps:2,holdSeconds:12});assert.equal(old.history.length,1);assert.equal(old.session,session);
+ const stopped=mergeImportedArchive({...old,session:{...session,stopped:true}},candidate,false,{savePartial:true,previousProgramme});assert.equal(stopped.history[1].status,'stopped');
+});

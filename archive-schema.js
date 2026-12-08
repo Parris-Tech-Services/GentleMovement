@@ -30,10 +30,17 @@ export async function decodeArchiveFragment(encoded){
  try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>256000)throw Error('Maximum archive size is 256 KB');text+=decoder.decode(value,{stream:true});}text+=decoder.decode();}finally{await reader.cancel();}
  return JSON.parse(text.replace(/^\uFEFF/,''));
 }
-export function mergeImportedArchive(state,candidate,phoneVoice){
- if(state.session)throw Error('Finish or save your current session before importing.');
+export function mergeImportedArchive(state,candidate,phoneVoice,{savePartial=false,previousProgramme=null,now=Date.now()}={}){
+ const s=state.session;
+ if(s&&(!savePartial||!previousProgramme||previousProgramme.id!==s.programme))throw Error('Confirm saving your unfinished session before importing.');
+ let history=state.history;
+ if(s){
+  const exercise=previousProgramme.exercises[s.index];
+  const entry={...s,paused:true,timer:null,autoUntil:null,autoLeft:null,ended:now,after:null,movementAfter:'',notes:'Unfinished session saved when switching to a new imported programme. No additional exercise completion or discomfort rating was recorded.',status:s.stopped?'stopped':'partial',interruptedExercise:exercise?{name:exercise.name,steps:s.step||0,holdSeconds:s.holdSeconds||0}:null};
+  history=[...state.history,entry];
+ }
  const ids=new Set(candidate.programmes.map(p=>p.id));
  const notes=[...(state.advice||[])];
  for(const note of candidate.notes){if(!notes.some(n=>JSON.stringify(n)===JSON.stringify(note)))notes.push(note);}
- return {...state,custom:[...state.custom.filter(p=>!ids.has(p.id)),...candidate.programmes],advice:notes,active:candidate.programmes[0].id,settings:phoneVoice?{...state.settings,voice:true,voiceProvider:'browser',audioPack20261023:true}:state.settings};
+ return {...state,history,session:null,custom:[...state.custom.filter(p=>!ids.has(p.id)),...candidate.programmes],advice:notes,active:candidate.programmes[0].id,settings:phoneVoice?{...state.settings,voice:true,voiceProvider:'browser',audioPack20261023:true}:state.settings};
 }

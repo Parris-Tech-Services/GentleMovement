@@ -1,3 +1,8 @@
+## 8 December 2026 — GM-PRIVATE-IMPORT-SESSION — unfinished session recovery
+
+- Android screenshot confirmed the existing-session guard rejected a decoded private import. Import review now offers explicit Save partial session & import, pauses any running guidance, saves existing exercise results and interrupted step without inventing completion or ratings, and atomically persists the new archive and history. Cancel retains the paused session; no patient data in source.
+- Regression covers guarded and confirmed import, stopped status, preserved history and exact interrupted step; bumped service worker. CI and live browser acceptance pending.
+
 ## 8 December 2026 — GM-PRIVATE-IMPORT — Android import recovery
 
 - Added local fragment-only compressed JSON import with confirmation, paste fallback, explicit file review, storage error handling and visible import errors. Preserves unrelated archive programmes, advice and history; guards active sessions. Opt-in phone narration for imported cues. No private programme data in repository.
