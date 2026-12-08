@@ -27,7 +27,7 @@ export function shouldAnnounceTenSeconds(phase, remainingMs, alreadyAnnounced) {
 // clinical dose are grouped; unrelated exercises never lose their introduction.
 export const AUTO_SET_REST_SECONDS=10;
 function parseSet(e){
- const match=/^(.+?)\\s+[—–-]\\s+set\\s+(\\d+)\\s+of\\s+(\\d+)$/i.exec(e?.name||'');
+ const match=/^(.+?)\s+[—–-]\s+set\s+(\d+)\s+of\s+(\d+)$/i.exec(e?.name||'');
  if(!match)return null;
  const number=Number(match[2]),total=Number(match[3]);
  if(!Number.isInteger(number)||!Number.isInteger(total)||number<1||number>total||total<2||total>30)return null;
