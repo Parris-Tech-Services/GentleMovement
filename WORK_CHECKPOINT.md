@@ -1,7 +1,7 @@
 ## 8 December 2026 — GM-SET-REST — concise consecutive-set coaching
 
 - Recognise contiguous explicitly numbered sets only if instructions and clinical dose match exactly. Introduce the movement once; single-repetition sets count by set, multi-repetition sets retain their prescribed count. Ten-second app-paced rest between sets, never added to prescribed holds or final exercise. Existing history remains separate by set. Release cue for held sets uses existing Naomy VO035; screen shows rest countdown. Resume preserves rest time. No new credits or private prescriptions committed.
-- Generic regression tests added for grouped instructions, counts, preserved doses and non-grouping of changed instructions. Source/CI/production and browser acceptance pending.
+- Verified corrected main `13070d888744994df80358bad46c32e2032bb14c`: fresh checkout, `node --check app.js`, 28/28 targeted Node tests passed. Actual session functions executed in a VM with simulated speech and clock: one introduction, three 60-second holds, two 10-second rests, paused at four seconds into rest and resumed with six seconds left; 180 hold seconds recorded. Production app.js, auto-mode.js and sw.js fetched successfully; live corrected auto-mode.js matched tested GitHub source byte-for-byte. Initial regex escaping defect caught by tests and corrected in this commit. Full physical Android and audible playback remain unverified. Existing VO035 is a release cue, not a separately recorded literal ten-second break announcement; no new paid generation.
 
 ## 8 December 2026 — GM-NAOMY-COACH — new recorded voice cues
 
