@@ -1,3 +1,8 @@
+## 8 December 2026 — GM-PRIVATE-IMPORT — Android import recovery
+
+- Added local fragment-only compressed JSON import with confirmation, paste fallback, explicit file review, storage error handling and visible import errors. Preserves unrelated archive programmes, advice and history; guards active sessions. Opt-in phone narration for imported cues. No private programme data in repository.
+- Added generic regression tests for compressed payload, invalid and oversized input, archive merge and voice selection. Source and production verification pending; real Android picker failure cause not independently reproduced.
+
 ## 8 December 2026 — GM-SHORT-HOLD-REMINDER — source repair, live acceptance pending
 
 - Generic Auto Mode correction: only holds longer than ten seconds can emit the ten-second reminder. Short holds and untimed repetitions retain exact prescribed timing; no personal programme data committed.

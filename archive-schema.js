@@ -19,3 +19,21 @@ export function validateArchive(raw) {
   const notes=Array.isArray(raw.advice)?raw.advice.slice(0,100).filter(n=>n&&typeof n.title==='string'&&typeof n.text==='string').map(n=>({date:String(n.date||''),title:n.title.slice(0,150),text:n.text.slice(0,1500),source:String(n.source||'').slice(0,200),area:String(n.area||'General').slice(0,40)})):[];
   return {programmes,notes};
 }
+
+// Private links carry compressed JSON only in the URL fragment, never a query or server request.
+export async function decodeArchiveFragment(encoded){
+ if(!/^[A-Za-z0-9_-]+$/.test(encoded)||encoded.length>350000)throw Error('Invalid import link');
+ const binary=atob(encoded.replace(/-/g,'+').replace(/_/g,'/'));
+ const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
+ const reader=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();
+ const decoder=new TextDecoder();let text='',size=0;
+ try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>256000)throw Error('Maximum archive size is 256 KB');text+=decoder.decode(value,{stream:true});}text+=decoder.decode();}finally{await reader.cancel();}
+ return JSON.parse(text.replace(/^\uFEFF/,''));
+}
+export function mergeImportedArchive(state,candidate,phoneVoice){
+ if(state.session)throw Error('Finish or save your current session before importing.');
+ const ids=new Set(candidate.programmes.map(p=>p.id));
+ const notes=[...(state.advice||[])];
+ for(const note of candidate.notes){if(!notes.some(n=>JSON.stringify(n)===JSON.stringify(note)))notes.push(note);}
+ return {...state,custom:[...state.custom.filter(p=>!ids.has(p.id)),...candidate.programmes],advice:notes,active:candidate.programmes[0].id,settings:phoneVoice?{...state.settings,voice:true,voiceProvider:'browser',audioPack20261023:true}:state.settings};
+}

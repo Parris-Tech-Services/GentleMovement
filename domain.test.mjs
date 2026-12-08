@@ -40,3 +40,19 @@ test('notes are limited and past logs can omit newer optional fields',()=>{
   const old={name:'Posture',status:'complete',steps:0,holdSeconds:0};
   assert.equal(old.pain??null,null);
 });
+
+import {gzipSync} from 'node:zlib';
+import {decodeArchiveFragment,mergeImportedArchive} from './archive-schema.js';
+test('private compressed link imports exactly the original JSON',async()=>{
+ const raw={version:1,programmes:[{name:'Test',date:'2026-01-01',exercises:[{name:'Example',text:'Follow instructions',reps:3,hold:1,each:true}]}]};
+ const link=gzipSync(JSON.stringify(raw)).toString('base64url');
+ assert.deepEqual(await decodeArchiveFragment(link),raw);
+ await assert.rejects(decodeArchiveFragment('!invalid'));
+ await assert.rejects(decodeArchiveFragment(gzipSync('x'.repeat(256001)).toString('base64url')));
+});
+test('archive import preserves unrelated programmes, advice and history and explicitly enables phone voice',()=>{
+ const old={custom:[{id:'archive-old'},{id:'archive-2026-01-01-0',name:'Old'}],advice:[{title:'Existing'}],history:[{id:'history'}],session:null,settings:{voice:false,voiceProvider:'elevenlabs'}};
+ const candidate=validateArchive({version:1,programmes:[{date:'2026-01-01',name:'New',exercises:[{name:'Test',text:'Test',reps:2}]}]});
+ const next=mergeImportedArchive(old,candidate,true);
+ assert.deepEqual(next.custom.map(p=>p.id),['archive-old','archive-2026-01-01-0']);assert.equal(next.custom[1].name,'New');assert.deepEqual(next.advice,old.advice);assert.equal(next.history,old.history);assert.equal(next.settings.voiceProvider,'browser');assert.equal(next.settings.voice,true);assert.equal(old.settings.voiceProvider,'elevenlabs');assert.throws(()=>mergeImportedArchive({...old,session:{}},candidate,true));
+});
