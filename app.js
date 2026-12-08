@@ -2,7 +2,7 @@ import {gentleMovementAdapter} from './voicebank/adapters/gentle-movement.js';
 const sharedVoiceBankEnabled=new URLSearchParams(location.search).get('voicebank')!=='off';
 const sharedVoice=gentleMovementAdapter('./audio/voicebank-manifest.json');sharedVoice.ready.catch(()=>{});
 function uid(){return window.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)}
-import{programmes,phases,remaining,expired,sydneyDate,defaultTimes,adviceArchive}from'./data.js';import{command}from'./data.js';import{validateArchive,decodeArchiveFragment,mergeImportedArchive}from'./archive-schema.js';import{makeExerciseLog}from'./exercise-feedback.js';import{makeClinicianReport}from'./clinician-report.js';import{clinicianReportMarkup}from'./clinician-report-view.js';import{getMovementGuide,movementGuideMarkup}from'./movement-guides.js';import{autoPhaseDuration,autoPhasePrompt,autoUnspecifiedPrompt,shouldAnnounceTenSeconds,AUTO_UNSPECIFIED_SECONDS}from'./auto-mode.js';import{loadPremiumManifest,premiumAssetFor,recordedMovementSequence,PREMIUM_SAMPLE,approvedMovementTrackPath,auditMovementTracks}from'./premium-voice.js';import{introTrackForExercise,repTrackForPhase}from'./coach-tracks.js';
+import{programmes,phases,remaining,expired,sydneyDate,defaultTimes,adviceArchive}from'./data.js';import{command}from'./data.js';import{validateArchive,decodeArchiveFragment,mergeImportedArchive}from'./archive-schema.js';import{makeExerciseLog}from'./exercise-feedback.js';import{makeClinicianReport}from'./clinician-report.js';import{clinicianReportMarkup}from'./clinician-report-view.js';import{getMovementGuide,movementGuideMarkup}from'./movement-guides.js';import{autoPhaseDuration,autoPhasePrompt,autoSetPhasePrompt,consecutiveSetInfo,shouldIntroduceSet,autoUnspecifiedPrompt,shouldAnnounceTenSeconds,AUTO_UNSPECIFIED_SECONDS,AUTO_SET_REST_SECONDS}from'./auto-mode.js';import{loadPremiumManifest,premiumAssetFor,recordedMovementSequence,PREMIUM_SAMPLE,approvedMovementTrackPath,auditMovementTracks}from'./premium-voice.js';import{introTrackForExercise,repTrackForPhase}from'./coach-tracks.js';
 const $=s=>document.querySelector(s),app=$('#app');let state;try{state=JSON.parse(localStorage.getItem('gentle-motion-v1'))}catch{}state={active:programmes[0].id,history:[],session:null,settings:{voice:true,voiceProvider:'elevenlabs',browserVoiceURI:'',speed:.9,dark:false,font:1,reminders:false,times:defaultTimes},custom:[],advice:adviceArchive,...state};if(![...programmes,...state.custom].some(p=>p.id===state.active)){state.active=programmes[0].id;state.session=null}let screen=location.hash.slice(1)||'today',recognition,listening=false,speaking=false,pending=null,installPrompt=null,db,noticeTimeout,exerciseFeedbackDraft=null;let reportFilter={days:30,programme:'all'};let activeAudio=null,speechToken=0,premiumManifestPromise=null;if(state.settings.voiceProvider==='browser'&&!state.settings.audioPack20261023){state.settings.voiceProvider='elevenlabs';state.settings.audioPack20261023=true;try{localStorage.setItem('gentle-motion-v1',JSON.stringify(state))}catch{}}const all=()=>[...programmes,...state.custom],prog=()=>all().find(p=>p.id===(state.session?.programme||state.active))||programmes[0],ex=()=>prog().exercises[state.session?.index||0],esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),btn=(t,a,c='')=>`<button class="${c}" data-action="${a}">${t}</button>`;
 function persist(){try{localStorage.setItem('gentle-motion-v1',JSON.stringify(state))}catch{notice('Storage is full or unavailable. Export your progress before closing.')}}
 function notice(t){$('#notice').textContent=t;clearTimeout(noticeTimeout);noticeTimeout=setTimeout(()=>$('#notice').textContent='',6000)}
@@ -127,17 +127,17 @@ async function wake(){try{if('wakeLock'in navigator)await navigator.wakeLock.req
 function renderSession(){
  const s=state.session,p=prog();
  if(s.index>=p.exercises.length){app.innerHTML='<section class="card"><h1>Routine finished.</h1><p>Save your session to keep your progress.</p>'+btn('Save session','finish')+'</section>';return}
- const e=ex(),steps=phases(e),phase=steps[s.step],completed=steps.length>0&&s.step>=steps.length;
+ const e=ex(),steps=phases(e),phase=steps[s.step],completed=steps.length>0&&s.step>=steps.length,set=consecutiveSetInfo(p.exercises,s.index);
  let panel='';
  if(s.paused)panel='<h2>Paused. Take your time.</h2>'+btn('Resume','resume','primary');
  else if(s.auto){
   const count=s.autoUntil?Math.max(0,Math.ceil((s.autoUntil-Date.now())/1000)):'…';
-  panel=`<div class="eyebrow">${s.autoStage==='undosed'?'OPTIONAL PRACTICE':s.autoStage==='speaking'?'LISTEN TO YOUR COACH':phase?.side?esc(phase.side)+' SIDE':'AUTO GUIDANCE'}</div><div class="counter">${phase?phase.rep+'<span class="muted"> / '+e.reps+'</span>':'At your pace'}</div><div class="timer" id="auto-countdown" aria-live="off">${count}</div><p class="small">${s.autoStage==='undosed'?'15-second app practice window (not prescribed)':phase?.seconds?'Prescribed '+phase.seconds+'-second hold':'5-second app pacing per repetition (not prescribed)'}</p><div class="progress"><div style="width:${steps.length?s.step/steps.length*100:0}%"></div></div><p class="small">${s.step} / ${steps.length||'unspecified'} guided steps · timed only, not movement verified</p>`;
+  panel=`<div class="eyebrow">${s.autoStage==='rest'?'REST BETWEEN SETS':s.autoStage==='undosed'?'OPTIONAL PRACTICE':s.autoStage==='speaking'?'LISTEN TO YOUR COACH':phase?.side?esc(phase.side)+' SIDE':'AUTO GUIDANCE'}</div><div class="counter">${s.autoStage==='rest'?'Rest':set&&e.reps===1&&!e.sides?'Set '+set.number+'<span class="muted"> / '+set.total+'</span>':phase?phase.rep+'<span class="muted"> / '+e.reps+'</span>':'At your pace'}</div><div class="timer" id="auto-countdown" aria-live="off">${count}</div><p class="small">${s.autoStage==='rest'?'10-second break · next: set '+set?.number+' of '+set?.total+' (app pacing, not prescribed)':s.autoStage==='undosed'?'15-second app practice window (not prescribed)':phase?.seconds?'Prescribed '+phase.seconds+'-second hold':'5-second app pacing per repetition (not prescribed)'}</p><div class="progress"><div style="width:${steps.length?s.step/steps.length*100:0}%"></div></div><p class="small">${s.step} / ${steps.length||'unspecified'} guided steps · timed only, not movement verified</p>`;
  }else if(phase){
   panel=`<div class="eyebrow">${phase.side||'YOUR PACE'}</div><div class="counter">${phase.rep}<span class="muted"> / ${e.reps}</span></div>${phase.seconds?`<div class="timer" id="timer">${remaining(s.timer)||(!s.timer?phase.seconds:0)}<span class="small"> sec</span></div>${btn(s.timer?.end?'Hold running':s.timer?'Continue hold':'I’m ready · start hold','timer','primary')}${btn('Hold complete','rep',remaining(s.timer)>0||!s.timer?'':'primary')}`:btn('✓ Rep done','rep','primary')}`;
  }else panel=`<h2>${completed?'Repetitions recorded.':'No fixed repetition count.'}</h2><p>${completed?'Mark complete when you are ready.':'Follow your clinician’s guidance, then mark this exercise complete.'}</p>`;
  const manualProgress=!s.auto?`<div class="progress"><div style="width:${steps.length?s.step/steps.length*100:0}%"></div></div><p class="small">${s.step} / ${steps.length||'unspecified'} movement steps recorded · self-reported</p>`:'';
- app.innerHTML=`<section class="session ${s.handsfree?'handsfree':''}"><div class="row spread">${btn('← Save & leave','leave')}<span class="eyebrow">${s.index+1} / ${p.exercises.length} EXERCISES</span>${btn(listening?'● Listening':'♩ Voice control','mic')}</div><div class="progress" aria-label="Session progress"><div style="width:${s.index/p.exercises.length*100}%"></div></div><div class="auto-bar"><strong>${s.auto?'▶ Auto Mode running':'Manual mode'}</strong>${btn(s.auto?'Switch to manual':'▶ Turn on Auto Mode','auto-toggle',s.auto?'':'primary')}</div>${expired(p)?`<div class="note"><strong>Review due.</strong> This is your saved plan, not a renewed prescription. ${esc(p.review||'Contact your clinician.')}</div>`:''}<h1>${esc(e.name)}</h1><p class="caption">${esc(e.text)}</p>${visual(e,{programme:p.id,pose:s.guidePose||'start',side:s.guideSide||'Left'})}<div class="row spread">${btn(s.handsfree?'Standard view':'Large hands-free view','handsfree')}${btn('↻ Hear instructions','speak')}</div>${e.clarify?`<div class="note">${esc(e.clarify)}</div>`:''}<div class="coach-panel">${panel}${manualProgress}</div>${s.auto?`<div class="note auto-note">Auto Mode speaks the instructions, paces repetitions, starts the exact prescribed holds and moves to the next exercise. <strong>It cannot detect whether you move.</strong> Pause or stop if needed; the screen must stay open. The 5-second rep and 15-second optional practice intervals are app pacing, not John's prescription.</div><div class="row auto-actions">${btn('⏸ Pause','pause','primary')}${btn('Skip','auto-skip')}${btn('That hurts · Stop','hurt','danger')}</div>`:`<div class="row" style="margin-top:18px">${btn('✓ Exercise done','complete','primary')}${btn('Pause','pause')}${btn('Skip this one','skip')}</div><div class="row" style="margin-top:12px">${btn('That hurts · stop','hurt','danger')}${btn('Finish session','finish')}</div>`}<details><summary>Voice commands & prescription</summary><p>“Pause”, “resume”, “skip this one”, “that hurts”, “repeat that”, “finish session”. In manual mode: “rep done”, “start timer”, “done”, “confirm”, “next exercise”.</p><p>Voice recognition requires the microphone enabled and may need internet. Auto Mode guides timing only and works without the microphone; it cannot verify repetitions. If the app loses visibility it pauses for safety.</p><p>${esc(p.precaution)}</p>${source(p)}</details></section>`;
+ app.innerHTML=`<section class="session ${s.handsfree?'handsfree':''}"><div class="row spread">${btn('← Save & leave','leave')}<span class="eyebrow">${s.index+1} / ${p.exercises.length} EXERCISES</span>${btn(listening?'● Listening':'♩ Voice control','mic')}</div><div class="progress" aria-label="Session progress"><div style="width:${s.index/p.exercises.length*100}%"></div></div><div class="auto-bar"><strong>${s.auto?'▶ Auto Mode running':'Manual mode'}</strong>${btn(s.auto?'Switch to manual':'▶ Turn on Auto Mode','auto-toggle',s.auto?'':'primary')}</div>${expired(p)?`<div class="note"><strong>Review due.</strong> This is your saved plan, not a renewed prescription. ${esc(p.review||'Contact your clinician.')}</div>`:''}<h1>${esc(e.name)}</h1><p class="caption">${esc(e.text)}</p>${visual(e,{programme:p.id,pose:s.guidePose||'start',side:s.guideSide||'Left'})}<div class="row spread">${btn(s.handsfree?'Standard view':'Large hands-free view','handsfree')}${btn('↻ Hear instructions','speak')}</div>${e.clarify?`<div class="note">${esc(e.clarify)}</div>`:''}<div class="coach-panel">${panel}${manualProgress}</div>${s.auto?`<div class="note auto-note">Auto Mode speaks the instructions, paces repetitions, starts the exact prescribed holds and moves to the next exercise. <strong>It cannot detect whether you move.</strong> Pause or stop if needed; the screen must stay open. The 5-second rep, 10-second between-set break and 15-second optional practice intervals are app pacing, not prescribed durations.</div><div class="row auto-actions">${btn('⏸ Pause','pause','primary')}${btn('Skip','auto-skip')}${btn('That hurts · Stop','hurt','danger')}</div>`:`<div class="row" style="margin-top:18px">${btn('✓ Exercise done','complete','primary')}${btn('Pause','pause')}${btn('Skip this one','skip')}</div><div class="row" style="margin-top:12px">${btn('That hurts · stop','hurt','danger')}${btn('Finish session','finish')}</div>`}<details><summary>Voice commands & prescription</summary><p>“Pause”, “resume”, “skip this one”, “that hurts”, “repeat that”, “finish session”. In manual mode: “rep done”, “start timer”, “done”, “confirm”, “next exercise”.</p><p>Voice recognition requires the microphone enabled and may need internet. Auto Mode guides timing only and works without the microphone; it cannot verify repetitions. If the app loses visibility it pauses for safety.</p><p>${esc(p.precaution)}</p>${source(p)}</details></section>`;
  if(!s.auto){if(s.timer&&remaining(s.timer)>0)app.querySelector('[data-action="rep"]')?.setAttribute('disabled','');if(phase?.seconds&&!s.timer)app.querySelector('[data-action="rep"]')?.setAttribute('disabled','')}
 }
 function startAutoMode(){
@@ -148,12 +148,12 @@ function startAutoMode(){
 }
 function startAutoExercise(){
  const s=state.session;if(!s||!s.auto||s.paused||document.hidden)return;
- const e=ex(),steps=phases(e),phase=steps[s.step],expectedId=s.id,expectedIndex=s.index,expectedStep=s.step;
+ const e=ex(),steps=phases(e),phase=steps[s.step],expectedId=s.id,expectedIndex=s.index,expectedStep=s.step,set=consecutiveSetInfo(prog().exercises,s.index);
  if(steps.length&&s.step>=steps.length){autoNextExercise();return}
  s.autoStage='speaking';s.autoUntil=null;s.autoLeft=null;
  if(phase?.side)s.guideSide=phase.side;
  s.guidePose='move';s.tenSecondReminder=false;persist();render();
- const instruction=steps.length?autoPhasePrompt(phase,{totalReps:e.reps,exerciseIndex:s.index,sessionSeed:s.started}):autoUnspecifiedPrompt(e);
+ const instruction=steps.length?autoSetPhasePrompt(phase,e,set):autoUnspecifiedPrompt(e);
  const currentPhysio=prog().id==='robins-2026-10-22';
  const afterSpeech=()=>{
   const live=state.session;
@@ -162,22 +162,28 @@ function startAutoExercise(){
   live.autoUntil=Date.now()+(phase?autoPhaseDuration(phase):AUTO_UNSPECIFIED_SECONDS*1000);
   persist();render();
  };
- if(s.step===0&&steps.length){
+ if(s.step===0&&steps.length&&shouldIntroduceSet(s,set)){
   say(e.name+'. '+e.text,false,()=>{
    const live=state.session;
-   if(live&&live.auto&&!live.paused&&!document.hidden&&live.id===expectedId&&live.index===expectedIndex&&live.step===expectedStep) say(instruction,false,afterSpeech,currentPhysio?repTrackForPhase(s.index,phase):null);
+   if(live&&live.auto&&!live.paused&&!document.hidden&&live.id===expectedId&&live.index===expectedIndex&&live.step===expectedStep){if(set){live.introducedSetGroup=set.start;persist()}say(instruction,false,afterSpeech,currentPhysio?repTrackForPhase(s.index,phase):null);}
   },currentPhysio?introTrackForExercise(s.index):null);
  }else say(instruction,false,afterSpeech,currentPhysio&&s.step===0?introTrackForExercise(s.index):null);
 }
 function autoNextExercise(skipped=false){
  const s=state.session;if(!s||!s.auto||s.paused)return;
- const e=ex(),steps=phases(e);
+ const e=ex(),steps=phases(e),set=consecutiveSetInfo(prog().exercises,s.index),nextSet=consecutiveSetInfo(prog().exercises,s.index+1);
  if(!skipped&&steps.length&&s.step<steps.length)return;
+ const needsRest=!skipped&&steps.length>0&&set&&nextSet&&set.start===nextSet.start&&nextSet.number===set.number+1;
  s.autoUntil=null;s.autoLeft=null;
  const feedback={note:'Auto-guided pacing only; movements were not detected or verified.'};
  s.results.push(makeExerciseLog(e,{step:s.step,totalSteps:steps.length,holdSeconds:s.holdSeconds},{skip:skipped,manual:true,feedback}));
  s.index++;s.step=0;s.holdSeconds=0;s.timer=null;s.autoStage=null;s.guidePose='start';s.guideSide='Left';
  persist();if(s.index>=prog().exercises.length){autoSaveSession();return}
+ if(needsRest){
+  s.autoStage='rest';s.autoUntil=Date.now()+AUTO_SET_REST_SECONDS*1000;s.tenSecondReminder=true;persist();render();navigator.vibrate?.(25);
+  if(steps.at(-1)?.seconds>0)say('That hold has finished. Come back to a comfortable resting position.',false,null,'VO035');
+  return;
+ }
  render();startAutoExercise();
 }
 function autoSaveSession(){
@@ -206,6 +212,11 @@ function autoToggle(){
 function autoTick(now=Date.now()){
  const s=state.session;if(!s?.auto||s.paused||!s.autoUntil)return;
  const el=$('#auto-countdown');if(el)el.textContent=String(Math.max(0,Math.ceil((s.autoUntil-now)/1000)));
+ if(s.autoStage==='rest'){
+  if(now<s.autoUntil)return;
+  if(document.hidden||now-s.autoUntil>2500){pause();notice('Auto Mode paused because the app was inactive. Resume when ready.');return}
+  s.autoUntil=null;startAutoExercise();return;
+ }
  const hold=phases(ex())[s.step];
  if(s.autoStage==='moving'&&shouldAnnounceTenSeconds(hold,s.autoUntil-now,s.tenSecondReminder)){
   s.tenSecondReminder=true;persist();say('Ten seconds remain on this hold.',false,null,prog().id==='robins-2026-10-22'?'VO034':null);
@@ -230,7 +241,7 @@ function pause(){
 function resume(){
  let s=state.session;if(!s)return;s.paused=false;persist();goto('session');wake();
  if(s.auto){
-  if(s.autoLeft>0&&['moving','undosed'].includes(s.autoStage)){
+  if(s.autoLeft>0&&['moving','undosed','rest'].includes(s.autoStage)){
    s.autoUntil=Date.now()+s.autoLeft;s.autoLeft=null;persist();render();say('Continuing your exercise.');
   }else startAutoExercise();
  }else say('Resume when you are ready. Start the hold timer when you are in position.');

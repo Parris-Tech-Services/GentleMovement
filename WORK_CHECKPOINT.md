@@ -1,3 +1,8 @@
+## 8 December 2026 — GM-SET-REST — concise consecutive-set coaching
+
+- Recognise contiguous explicitly numbered sets only if instructions and clinical dose match exactly. Introduce the movement once; single-repetition sets count by set, multi-repetition sets retain their prescribed count. Ten-second app-paced rest between sets, never added to prescribed holds or final exercise. Existing history remains separate by set. Release cue for held sets uses existing Naomy VO035; screen shows rest countdown. Resume preserves rest time. No new credits or private prescriptions committed.
+- Generic regression tests added for grouped instructions, counts, preserved doses and non-grouping of changed instructions. Source/CI/production and browser acceptance pending.
+
 ## 8 December 2026 — GM-NAOMY-COACH — new recorded voice cues
 
 - Five reusable non-identifying Naomy recordings (three movement intros, one- and sixty-second holds) stored in private ParrisVoiceBank main `2152bb3461e32bdd13d0dd40cae0a7fc3bc9441d` and app. Reuse existing exact recorded counts. The app matches original instruction fingerprints to generic paraphrases, not exercise-name guesses; actual written prescription and timings unchanged. No private text, identity, access code or credentials in source.
