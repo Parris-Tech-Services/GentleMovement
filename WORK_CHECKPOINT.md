@@ -1,3 +1,9 @@
+## 8 December 2026 — GM-SHORT-HOLD-REMINDER — source repair, live acceptance pending
+
+- Generic Auto Mode correction: only holds longer than ten seconds can emit the ten-second reminder. Short holds and untimed repetitions retain exact prescribed timing; no personal programme data committed.
+- Added unit regression for zero/short/long durations and repeated/expired reminders; bumped service worker cache. Existing audio objectives remain open.
+- Next: verify exact main commit and CI, then production source and actual spoken session. Do not claim device playback verified from code inspection.
+
 ## 6 November 2026 — GM-COMPLETION-REPORT-DRIFT — VERIFIED COMPLETE (scoped repair); CLAIM RELEASED
 
 **Final reconciliation:** [PR #9](https://github.com/Parris-Tech-Services/GentleMovement/pull/9) squash-merged into `main` as `90cac27f6907a10079b807bb68a82e5651fcf317`. Exact-head negative control [#42126380525](https://github.com/Parris-Tech-Services/GentleMovement/actions/runs/42126380525) **FAILED as intended** at `Reject stale or untracked committed completion reports`; corrected candidate [#42126516329](https://github.com/Parris-Tech-Services/GentleMovement/actions/runs/42126516329) **PASS**, final PR head [#42126678076](https://github.com/Parris-Tech-Services/GentleMovement/actions/runs/42126678076) **PASS**, and post-merge main [#42126755913](https://github.com/Parris-Tech-Services/GentleMovement/actions/runs/42126755913) **PASS**. Independent canonical-main file readback: `completion/report.md` **OPEN 0/5**; `completion/report.json` `complete: false` with all five criteria unverified; the original objective ledger is unchanged; workflow checks for both tracked reports and `git diff --exit-code`. This closes only the **report-truth and future drift check**; the real original audio objective remains **OPEN** pending new evidence. No app source, audio, paid runner or third-party contact changed. **Scope RELEASED.**

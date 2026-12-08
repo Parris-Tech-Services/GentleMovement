@@ -16,3 +16,8 @@ export function autoPhasePrompt(phase,{totalReps=null,exerciseIndex=0,sessionSee
 export function autoUnspecifiedPrompt(exercise) {
   return `${exercise.name}. ${exercise.text} No timed duration was prescribed for this movement. Here is a short, optional fifteen-second practice window. Stop or pause at any time.`;
 }
+
+// A ten-second reminder is meaningful only for holds longer than ten seconds.
+export function shouldAnnounceTenSeconds(phase, remainingMs, alreadyAnnounced) {
+  return Boolean(phase?.seconds > 10 && !alreadyAnnounced && remainingMs > 0 && remainingMs <= 10000);
+}
