@@ -42,3 +42,17 @@ test('every uploaded dynamic clip is indexed by its exact SHA-256 phrase',async(
  const files=(await readdir('./audio/elevenlabs')).filter(x=>/^[a-f0-9]{64}\.mp3$/.test(x));
  assert.deepEqual(files.sort(),entries.map(([,file])=>file).sort(),'Every uploaded dynamic clip must have a matching manifest entry');
 });
+
+import {recordedMovementSequence,recordedMovementCueForHash} from './premium-voice.js';
+test('same-voice hold sequence keeps repetition and exact hold time separate',async()=>{
+ const manifest=JSON.parse(await readFile('./audio/elevenlabs/manifest.json','utf8'));
+ for(let rep=1;rep<=10;rep++)assert.deepEqual(await recordedMovementSequence(manifest,rep+'. Hold for 1 seconds.'),[premiumAssetFor(manifest,rep+'.'),'./audio/naomy-coach/hold-one.mp3']);
+ assert.deepEqual(await recordedMovementSequence(manifest,'1. Hold for 60 seconds.'),[premiumAssetFor(manifest,'1.'),'./audio/naomy-coach/hold-sixty.mp3']);
+ assert.equal(await recordedMovementSequence(manifest,'1. Hold for 25 seconds.'),null);assert.equal(await recordedMovementSequence(manifest,'Unrecognised instructions.'),null);
+ assert.equal(await recordedMovementSequence({clips:{}},'1. Hold for 60 seconds.'),null);
+ assert.equal(recordedMovementCueForHash('f7a482a059334377f48dd853983085913a1a185abe9915de3335fa700b07af1e'),'./audio/naomy-coach/knee-hugs.mp3');
+});
+test('five new audio assets match the recorded provenance hashes',async()=>{
+ const m=JSON.parse(await readFile('./audio/naomy-coach/manifest.json','utf8'));
+ assert.equal(m.clips.length,5);for(const c of m.clips){const b=await readFile('./audio/naomy-coach/'+c.file);assert.equal(b.length,c.byteSize);assert.equal(createHash('sha256').update(b).digest('hex'),c.sha256);assert.ok(b.subarray(0,3).toString('ascii')==='ID3'||(b[0]===0xff&&(b[1]&0xe0)===0xe0));}
+});

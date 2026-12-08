@@ -1,3 +1,8 @@
+## 8 December 2026 — GM-NAOMY-COACH — new recorded voice cues
+
+- Five reusable non-identifying Naomy recordings (three movement intros, one- and sixty-second holds) stored in private ParrisVoiceBank main `2152bb3461e32bdd13d0dd40cae0a7fc3bc9441d` and app. Reuse existing exact recorded counts. The app matches original instruction fingerprints to generic paraphrases, not exercise-name guesses; actual written prescription and timings unchanged. No private text, identity, access code or credentials in source.
+- Optional ElevenLabs Naomy coach, no runtime provider calls or automatic device fallback; generated audio attributed to elevenlabs.io, personal non-commercial use. Five successfully generated clips; first longer hamstring prompt rejected by quota and shorter version succeeded. MP3 transcode and Git blob hashes verified; human listening and device acceptance pending. Tests cover exact count/hold mapping and binary integrity. Cache updated.
+
 ## 8 December 2026 — GM-PRIVATE-IMPORT-SESSION — unfinished session recovery
 
 - Android screenshot confirmed the existing-session guard rejected a decoded private import. Import review now offers explicit Save partial session & import, pauses any running guidance, saves existing exercise results and interrupted step without inventing completion or ratings, and atomically persists the new archive and history. Cancel retains the paused session; no patient data in source.
