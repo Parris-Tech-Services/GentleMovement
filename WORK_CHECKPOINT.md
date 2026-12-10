@@ -1,8 +1,14 @@
+## Short-hold voice cue — GM-SHORT-HOLD-CUE
+
+- [x] Give the one-second instruction once per run of short holds in a set, then speak the repetition counts. Preserve the original timing and recorded voice.
+- [x] All 72 Node tests passed. Chromium with simulated speech verified one full cue, nine count-only cues, and ten recorded one-second holds.
+- [ ] Verify deployed assets after the merge of `fix/short-hold-voice`.
+
 ## Mobile session counters — GM-SESSION-COUNTERS
 
 - [x] Put the set indicator, rep counter and countdown together above exercise instructions on `fix/mobile-session-counters`.
 - [x] Chromium at 320×568 and 390×844 verified the set, repetition and countdown above the bottom navigation in standard and hands-free views through a rest and into the next set. `npm test` passed 71/71; `node --check app.js`, `node --check sw.js` and `git diff --check` passed.
-- [ ] Verify the production asset revision after the GitHub merge triggers deployment to https://gentle-movement.vercel.app. The layout source commit is recorded in Git history.
+- [x] PR #12 merged as `2ea2b2b`; production app, stylesheet and worker matched the tested source. The active, rest and next-set layout checks passed against the production URL.
 
 ## 8 December 2026 — GM-SET-REST — concise consecutive-set coaching
 
