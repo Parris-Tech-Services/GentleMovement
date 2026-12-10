@@ -166,7 +166,7 @@ function startAutoExercise(){
  s.autoStage='speaking';s.autoUntil=null;s.autoLeft=null;
  if(phase?.side)s.guideSide=phase.side;
  s.guidePose='move';s.tenSecondReminder=false;persist();render();
- const instruction=steps.length?autoSetPhasePrompt(phase,e,set):autoUnspecifiedPrompt(e);
+ const instruction=steps.length?autoSetPhasePrompt(phase,e,set,steps[s.step-1]):autoUnspecifiedPrompt(e);
  const currentPhysio=prog().id==='robins-2026-10-22';
  const afterSpeech=()=>{
   const live=state.session;

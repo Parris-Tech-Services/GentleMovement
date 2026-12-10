@@ -49,10 +49,13 @@ export function shouldIntroduceSet(session,set){
  // the immediately preceding set in this same group was actually completed.
  return !(set.number>1&&session.results?.[session.index-1]?.status==='complete');
 }
-export function autoSetPhasePrompt(phase,exercise,set){
+export function autoSetPhasePrompt(phase,exercise,set,previousPhase){
  // Single-repetition sets count 1, 2, 3 aloud instead of repeating "one".
  // Existing recorded count catalogue supports up to ten; larger groups retain
  // the original repetition cue rather than asking for an unavailable recording.
  const spoken=set&&set.number<=10&&exercise.reps===1&&!exercise.sides?{...phase,rep:set.number}:phase;
- return autoPhasePrompt(spoken);
+ // One-second holds keep their timer on every rep. Give the full cue
+ // at the start of each run of short holds, then just count.
+ const repeatShortHold=spoken?.seconds===1&&previousPhase?.seconds===1;
+ return autoPhasePrompt(repeatShortHold?{...spoken,seconds:0}:spoken);
 }

@@ -45,8 +45,17 @@ test('three exact sets share one introduction and count single holds by set',()=
 test('ten-repetition sets preserve clinical reps, holds and count sequence; mismatched instructions remain distinct',()=>{
  const list=[...group('Example movement A',10),...group('Example movement B',10,1)];
  assert.equal(consecutiveSetInfo(list,3).start,3);assert.equal(shouldIntroduceSet({index:3,introducedSetGroup:0,results:[]},consecutiveSetInfo(list,3)),true);
- assert.deepEqual(phases(list[4]).map(p=>autoSetPhasePrompt(p,list[4],consecutiveSetInfo(list,4))),Array.from({length:10},(_,i)=>(i+1)+'. Hold for 1 seconds.'));
+ const steps=phases(list[4]),set=consecutiveSetInfo(list,4);
+ assert.deepEqual(steps.map((p,i)=>autoSetPhasePrompt(p,list[4],set,steps[i-1])),['1. Hold for 1 seconds.',...Array.from({length:9},(_,i)=>(i+2)+'.')]);
+ assert.deepEqual(steps.map(autoPhaseDuration),Array(10).fill(1000));
  assert.equal(list.flatMap(phases).length,60);assert.equal(list.flatMap(phases).reduce((n,p)=>n+p.seconds,0),30);
  const changed=list.map(e=>({...e}));changed[1].text='Different instructions.';assert.equal(consecutiveSetInfo(changed,0),null);changed[1].text=changed[0].text;changed[1].reps=8;assert.equal(consecutiveSetInfo(changed,1),null);
  assert.equal(consecutiveSetInfo(list,6),null);
+});
+
+test('a short hold still gets a full first cue and repeated longer holds keep their cue',()=>{
+ const short={rep:2,side:'Right',seconds:1};
+ assert.equal(autoSetPhasePrompt(short,{reps:2},null,{seconds:0}),'Right, 2. Hold for 1 seconds.');
+ assert.equal(autoSetPhasePrompt(short,{reps:2},null,{seconds:1}),'Right, 2.');
+ assert.equal(autoSetPhasePrompt({...short,seconds:60},{reps:2},null,{seconds:60}),'Right, 2. Hold for 60 seconds.');
 });
