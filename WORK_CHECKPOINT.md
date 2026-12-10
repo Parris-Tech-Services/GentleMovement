@@ -1,3 +1,9 @@
+## Mobile session counters — GM-SESSION-COUNTERS
+
+- [x] Put the set indicator, rep counter and countdown together above exercise instructions on `fix/mobile-session-counters`.
+- [x] Chromium at 320×568 and 390×844 verified the set, repetition and countdown above the bottom navigation in standard and hands-free views through a rest and into the next set. `npm test` passed 71/71; `node --check app.js`, `node --check sw.js` and `git diff --check` passed.
+- [ ] Verify the production asset revision after the GitHub merge triggers deployment to https://gentle-movement.vercel.app. The layout source commit is recorded in Git history.
+
 ## 8 December 2026 — GM-SET-REST — concise consecutive-set coaching
 
 - Recognise contiguous explicitly numbered sets only if instructions and clinical dose match exactly. Introduce the movement once; single-repetition sets count by set, multi-repetition sets retain their prescribed count. Ten-second app-paced rest between sets, never added to prescribed holds or final exercise. Existing history remains separate by set. Release cue for held sets uses existing Naomy VO035; screen shows rest countdown. Resume preserves rest time. No new credits or private prescriptions committed.

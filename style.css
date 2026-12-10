@@ -61,3 +61,21 @@
 .motion-guide.motion-compact figcaption{font-size:.72rem}
 @media(max-width:640px){.motion-head{align-items:start}.motion-guide{padding:12px}.motion-guide svg{max-height:260px}.motion-controls button{flex-basis:110px}}
 @media print{.motion-controls{display:none}}
+
+/* Keep live session metrics together above the exercise instructions. */
+.coach-status{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:4px 16px}
+.coach-status .eyebrow,.session-set{margin:0}
+.session-set{font-weight:700;color:var(--ink)}
+.coach-metrics{display:flex;justify-content:center;align-items:baseline;gap:clamp(16px,7vw,64px);margin:6px 0}
+.coach-metrics .timer{font-size:clamp(2.35rem,9vw,3.4rem)}
+.handsfree .coach-metrics .timer{font-size:clamp(2.8rem,12vw,5rem)}
+.metric-label{display:block;font-size:.8rem;color:var(--muted);line-height:1.2}
+.auto-panel p{margin:0}
+.auto-panel .progress{margin:10px 0}
+.session-actions,.session-instructions{margin:12px 0}
+@media(max-width:640px){
+ .session h1{font-size:clamp(1.45rem,6vw,2rem);margin-bottom:10px}
+ .session .auto-panel{padding:12px}
+}
+.session-controls{margin:12px 0}
+.session-controls>.progress{margin:10px 0}
