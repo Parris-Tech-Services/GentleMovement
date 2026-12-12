@@ -12,7 +12,7 @@ const dispatcher = source.slice(first, last)
 
 function harness({provider='elevenlabs', useBank=true, exact=false, bankStatus='played',
   bankReject=false, premium=true, playReject=false, auto=true}={}) {
-  const calls = { audios:[], phone:0, shared:0, stop:0, notices:[], persisted:0, rendered:0, completed:0 }
+  const calls = { audios:[], phone:0, shared:0, stop:0, notices:[], persisted:0, rendered:0, completed:0, musicSync:0 }
   const phrase = 'A recorded movement prompt.'
   const hash = 'a'.repeat(64) + '.mp3'
   const manifest = { provider:'elevenlabs', clips: premium ? {[phrase]:hash} : {} }
@@ -41,7 +41,7 @@ function harness({provider='elevenlabs', useBank=true, exact=false, bankStatus='
     SpeechSynthesisUtterance:class {constructor(text){this.text=text}},
     loadPremiumManifest:async()=>manifest,fetch:async()=>({ok:true,json:async()=>manifest}),
     premiumAssetFor,approvedMovementTrackPath,
-    recognition:null,listen(){},persist(){calls.persisted++},render(){calls.rendered++},
+    recognition:null,listen(){},syncChillMusic(){calls.musicSync++},persist(){calls.persisted++},render(){calls.rendered++},
     notice(message){calls.notices.push(message)},
     setTimeout(){return 1},clearTimeout(){},
     Date,Math,Promise
@@ -66,6 +66,7 @@ test('approved physio cue selects the original VO track synchronously, never nat
   assert.equal(h.calls.shared,0)
   h.calls.audios[0].onended()
   assert.equal(h.calls.completed,1)
+  assert.ok(h.calls.musicSync>=3,'music follows cancellation, speech start and speech completion')
 })
 test('approved shared VoiceBank exact cue wins, without duplicate premium playback',async()=>{
   const h=harness({exact:true})
