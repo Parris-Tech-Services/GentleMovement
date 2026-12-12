@@ -1,0 +1,22 @@
+name: Chill music acceptance
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  music:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --check app.js && node --check sw.js && npm test
+      - run: npm install --no-save --package-lock=false playwright && npx playwright install chromium
+      - name: Verify real audio and offline playback
+        run: |
+          python3 -m http.server 8080 >/tmp/gentle-http.log 2>&1 &
+          trap 'kill $!' EXIT
+          node music-library.e2e.mjs
