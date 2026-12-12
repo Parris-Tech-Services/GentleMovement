@@ -1,0 +1,47 @@
+name: Prepare licensed offline music library
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/chill-music-library]
+    paths: ['.github/workflows/prepare-music-library.yml']
+concurrency:
+  group: prepare-chill-library
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ensure audio processing tools are installed
+        run: command -v ffprobe && command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y ffmpeg)
+      - name: Download and validate licensed recordings
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p audio/chill
+          prepare() {
+            local name="$1" source="$2" duration="$3"
+            curl --fail --location --retry 2 --max-time 120 --user-agent 'GentleMovement/1.0 (https://github.com/Parris-Tech-Services/GentleMovement)' "$source" -o "/tmp/$name.source"
+            ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 "/tmp/$name.source" | grep -E 'mp3|vorbis|opus|aac|flac'
+            ffmpeg -nostdin -v error -y -i "/tmp/$name.source" -map 0:a:0 -t "$duration" -ac 1 -ar 24000 -codec:a libmp3lame -b:a 64k -af 'loudnorm=I=-24:TP=-3:LRA=9' "audio/chill/$name.mp3"
+            test "$(stat -c%s "audio/chill/$name.mp3")" -gt 10000
+            ffmpeg -nostdin -v error -i "audio/chill/$name.mp3" -f null -
+          }
+          prepare piano 'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Gymnopedie%20No%201.mp3' 300
+          prepare ambient 'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Ambiment.mp3' 600
+          prepare rain 'https://upload.wikimedia.org/wikipedia/commons/1/15/Sound_of_light_rainfall.ogg' 240
+          prepare forest 'https://upload.wikimedia.org/wikipedia/commons/2/2f/Birds_chirping_in_a_garden.ogg' 240
+          prepare ocean 'https://upload.wikimedia.org/wikipedia/commons/f/f1/Oceanwavescrushing.ogg' 360
+          du -h audio/chill/*.mp3
+      - name: Commit validated audio assets on feature branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add audio/chill/*.mp3
+          git diff --cached --quiet || git commit -m 'Vendor attributed, normalised offline recordings'
+          git fetch origin feat/chill-music-library
+          test "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA"
+          git push origin HEAD:feat/chill-music-library
