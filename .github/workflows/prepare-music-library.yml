@@ -4,6 +4,9 @@ on:
   push:
     branches: [feat/chill-music-library]
     paths: ['.github/workflows/prepare-music-library.yml']
+concurrency:
+  group: prepare-chill-library
+  cancel-in-progress: true
 permissions:
   contents: write
 jobs:
@@ -29,9 +32,9 @@ jobs:
           }
           prepare piano 'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Gymnopedie%20No%201.mp3' 300
           prepare ambient 'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Ambiment.mp3' 600
-          prepare rain 'https://upload.wikimedia.org/wikipedia/commons/2/2f/Ta-rain.ogg' 240
+          prepare rain 'https://upload.wikimedia.org/wikipedia/commons/1/15/Sound_of_light_rainfall.ogg' 240
           prepare forest 'https://upload.wikimedia.org/wikipedia/commons/2/2f/Birds_chirping_in_a_garden.ogg' 240
-          prepare ocean 'https://upload.wikimedia.org/wikipedia/commons/6/64/Ocean_Waves_on_a_Tropical_Beach.ogg' 360
+          prepare ocean 'https://upload.wikimedia.org/wikipedia/commons/f/f1/Oceanwavescrushing.ogg' 360
           du -h audio/chill/*.mp3
       - name: Commit validated audio assets on feature branch
         run: |
@@ -39,4 +42,6 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add audio/chill/*.mp3
           git diff --cached --quiet || git commit -m 'Vendor attributed, normalised offline recordings'
+          git fetch origin feat/chill-music-library
+          test "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA"
           git push origin HEAD:feat/chill-music-library
