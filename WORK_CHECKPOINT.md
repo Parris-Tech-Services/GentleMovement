@@ -1,3 +1,8 @@
+## 20 December 2026 — GM-COACHING-1.1.0
+
+- User requested once-only exercise intro, explicit set numbers, slower supine hamstring pacing, three sets per leg, and version rollback. Original programme remains intact; local session adaptation is labelled personal, not clinician-confirmed. Prior version preserved in release/v1.0.0-pre-set-announcements.
+- Phone voice v1.1.0; prerecorded Naomy v1.0.0 retained because matching set recordings are absent. No paid generation approved or performed. Existing sessions retain prior behaviour. Four seconds of recovery after each one-second hamstring hold except final rep, with prescribed holds accounted separately. Added regression coverage; physical device and live deployment pending.
+
 ## Short-hold voice cue — GM-SHORT-HOLD-CUE
 
 - [x] Give the one-second instruction once per run of short holds in a set, then speak the repetition counts. Preserve the original timing and recorded voice.

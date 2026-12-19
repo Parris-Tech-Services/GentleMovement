@@ -34,7 +34,7 @@ function parseSet(e){
  return {name:match[1],number,total};
 }
 export function consecutiveSetInfo(exercises,index){
- const e=exercises[index],set=parseSet(e);if(!set||!e.reps)return null;
+ const e=exercises[index];if(e?.coachingSet)return e.coachingSet;const set=parseSet(e);if(!set||!e.reps)return null;
  const start=index-set.number+1;if(start<0||start+set.total>exercises.length)return null;
  for(let n=0;n<set.total;n++){
   const candidate=exercises[start+n],other=parseSet(candidate);
@@ -44,7 +44,7 @@ export function consecutiveSetInfo(exercises,index){
 }
 export function shouldIntroduceSet(session,set){
  if(!set)return true;
- if(session.introducedSetGroup===set.start)return false;
+ if(session.introducedSetGroup===(set.introStart??set.start))return false;
  // Recover old saved sessions that predate the introduction marker, only when
  // the immediately preceding set in this same group was actually completed.
  return !(set.number>1&&session.results?.[session.index-1]?.status==='complete');
@@ -58,4 +58,35 @@ export function autoSetPhasePrompt(phase,exercise,set,previousPhase){
  // at the start of each run of short holds, then just count.
  const repeatShortHold=spoken?.seconds===1&&previousPhase?.seconds===1;
  return autoPhasePrompt(repeatShortHold?{...spoken,seconds:0}:spoken);
+}
+
+export const LEGACY_COACHING_VERSION='1.0.0';
+export const COACHING_VERSION='1.1.0';
+export const APP_VERSION='1.1.0';
+export function coachingVersion(settings){return settings?.coachingVersion===LEGACY_COACHING_VERSION||settings?.voiceProvider==='elevenlabs'?LEGACY_COACHING_VERSION:COACHING_VERSION}
+export function isSupineHamstring(exercise){return /^supine hamstring stretch(?:\s|$)/i.test(exercise?.name||'')}
+export function recoveryDuration(phase,exercise,version){
+ return version===COACHING_VERSION&&isSupineHamstring(exercise)&&phase?.seconds>0?Math.max(0,AUTO_REP_SECONDS-phase.seconds)*1000:0;
+}
+export function setAnnouncement(set){
+ if(!set)return null;
+ const n=['zero','one','two','three','four','five','six','seven','eight','nine','ten'][set.number]||String(set.number);
+ return (set.side&&set.number===1?set.side+' leg. ':'')+(set.number===2?'Ready for set ':'Set ')+n+'.';
+}
+// Local session adaptation; never edit the imported prescription.
+export function coachingExercises(exercises,version){
+ if(version!==COACHING_VERSION)return exercises;
+ const result=[];
+ for(let i=0;i<exercises.length;i++){
+  const e=exercises[i],set=consecutiveSetInfo(exercises,i);
+  if(isSupineHamstring(e)&&set?.number===1&&set.total===3&&e.reps===10&&!e.ambiguous&&!e.sides){
+   const start=result.length;
+   for(const [sideIndex,side] of ['Left','Right'].entries())for(let n=1;n<=3;n++){
+    const original=exercises[i+n-1];
+    result.push({...original,name:set.name+' — '+side.toLowerCase()+' leg — set '+n+' of 3',coachingSide:side,coachingSet:{name:set.name,number:n,total:3,start:start+sideIndex*3,introStart:start,side},clarify:[original.clarify,'Personal adjustment: three sets per leg; not a clinician-confirmed dose.'].filter(Boolean).join(' ')});
+   }
+   i+=2;
+  }else result.push(e);
+ }
+ return result;
 }

@@ -59,3 +59,25 @@ test('a short hold still gets a full first cue and repeated longer holds keep th
  assert.equal(autoSetPhasePrompt(short,{reps:2},null,{seconds:1}),'Right, 2.');
  assert.equal(autoSetPhasePrompt({...short,seconds:60},{reps:2},null,{seconds:60}),'Right, 2. Hold for 60 seconds.');
 });
+
+import {COACHING_VERSION,LEGACY_COACHING_VERSION,coachingVersion,coachingExercises,recoveryDuration,setAnnouncement} from './auto-mode.js';
+test('version 1.1 preserves original programme and adds three sets per leg with one introduction',()=>{
+ const original=group('Supine hamstring stretch',10,1),snapshot=JSON.stringify(original);
+ const adjusted=coachingExercises(original,COACHING_VERSION);
+ assert.equal(JSON.stringify(original),snapshot);
+ assert.equal(coachingExercises(original,LEGACY_COACHING_VERSION),original);
+ assert.equal(adjusted.length,6);
+ assert.deepEqual(adjusted.map(e=>e.coachingSide),['Left','Left','Left','Right','Right','Right']);
+ const sets=adjusted.map((e,i)=>consecutiveSetInfo(adjusted,i));
+ assert.deepEqual(sets.map(setAnnouncement),['Left leg. Set one.','Ready for set two.','Set three.','Right leg. Set one.','Ready for set two.','Set three.']);
+ assert.equal(shouldIntroduceSet({index:3,introducedSetGroup:0},sets[3]),false);
+ assert.equal(adjusted.flatMap(phases).length,60);
+ assert.equal(adjusted.flatMap(phases).reduce((sum,p)=>sum+p.seconds,0),60);
+ assert.equal(recoveryDuration(phases(adjusted[0])[0],adjusted[0],COACHING_VERSION),4000);
+ assert.equal(recoveryDuration({seconds:60},adjusted[0],COACHING_VERSION),0);
+ assert.equal(recoveryDuration({seconds:1},adjusted[0],LEGACY_COACHING_VERSION),0);
+ assert.equal(coachingVersion({voiceProvider:'elevenlabs'}),LEGACY_COACHING_VERSION);
+ assert.equal(coachingVersion({voiceProvider:'browser'}),COACHING_VERSION);
+ assert.equal(coachingVersion({voiceProvider:'browser',coachingVersion:LEGACY_COACHING_VERSION}),LEGACY_COACHING_VERSION);
+ assert.equal(coachingExercises(group('Other movement',10,1),COACHING_VERSION).length,3);
+});
