@@ -1,3 +1,8 @@
+## GM-COACHING-1.1.1 — regression repair
+
+- Root cause: Naomy selection implicitly reverted to legacy coaching and unfinished legacy sessions bypassed new cues and recovery. One-time migration preserves voice choice and current exercise dose/index, enables numbered cues and recovery in unfinished sessions, and defaults new sessions to the fixed version. Explicit legacy rollback remains available.
+- Missing set cues explicitly use phone speech and fail closed before counts on speech errors. Preserved existing recorded movement intros and counts. No paid generation. Device listening pending.
+
 ## 20 December 2026 — GM-COACHING-1.1.0
 
 - Versioned coaching: once-only introductions, explicit set numbers, slower repetition recovery, reversible personal per-side adaptations. Original imported programmes remain intact; adaptations are labelled personal, not clinician-confirmed. Prior version preserved in release/v1.0.0-pre-set-announcements.

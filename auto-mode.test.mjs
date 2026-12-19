@@ -76,8 +76,26 @@ test('version 1.1 preserves original programme and adds three sets per leg with 
  assert.equal(recoveryDuration(phases(adjusted[0])[0],adjusted[0],COACHING_VERSION),4000);
  assert.equal(recoveryDuration({seconds:60},adjusted[0],COACHING_VERSION),0);
  assert.equal(recoveryDuration({seconds:1},adjusted[0],LEGACY_COACHING_VERSION),0);
- assert.equal(coachingVersion({voiceProvider:'elevenlabs'}),LEGACY_COACHING_VERSION);
+ assert.equal(coachingVersion({voiceProvider:'elevenlabs'}),COACHING_VERSION);
  assert.equal(coachingVersion({voiceProvider:'browser'}),COACHING_VERSION);
- assert.equal(coachingVersion({voiceProvider:'browser',coachingVersion:LEGACY_COACHING_VERSION}),LEGACY_COACHING_VERSION);
+ assert.equal(coachingVersion({voiceProvider:'browser',coachingVersion:LEGACY_COACHING_VERSION,coachingVersionChosen:true}),LEGACY_COACHING_VERSION);
  assert.equal(coachingExercises(group('Other movement',10,1),COACHING_VERSION).length,3);
+});
+
+import {migrateCoaching,setCuesEnabled,enhancedCoaching,PREVIOUS_COACHING_VERSION} from './auto-mode.js';
+test('old Naomy preferences and ongoing sessions migrate without altering exercise list or progress',()=>{
+ const state={settings:{voiceProvider:'elevenlabs',coachingVersion:'1.0.0'},session:{index:5,step:0,coachingVersion:'1.0.0',results:[]}};
+ assert.equal(migrateCoaching(state),true);
+ assert.equal(state.settings.voiceProvider,'elevenlabs');
+ assert.equal(coachingVersion(state.settings),COACHING_VERSION);
+ assert.equal(state.session.index,5);
+ assert.equal(state.session.coachingVersion,'1.0.0');
+ assert.equal(setCuesEnabled(state.session),true);
+ assert.equal(enhancedCoaching(state.session.coachingVersion),false);
+ assert.equal(recoveryDuration({seconds:1},{name:'Supine hamstring stretch - version 2'},setCuesEnabled(state.session)?COACHING_VERSION:state.session.coachingVersion),4000);
+ assert.equal(migrateCoaching(state),false);
+ assert.equal(enhancedCoaching(PREVIOUS_COACHING_VERSION),true);
+ state.settings.coachingVersion=LEGACY_COACHING_VERSION;state.settings.coachingVersionChosen=true;
+ assert.equal(coachingVersion(state.settings),LEGACY_COACHING_VERSION);
+ assert.equal(setCuesEnabled({coachingVersion:LEGACY_COACHING_VERSION}),false);
 });

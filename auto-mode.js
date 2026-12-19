@@ -61,12 +61,26 @@ export function autoSetPhasePrompt(phase,exercise,set,previousPhase){
 }
 
 export const LEGACY_COACHING_VERSION='1.0.0';
-export const COACHING_VERSION='1.1.0';
-export const APP_VERSION='1.1.0';
-export function coachingVersion(settings){return settings?.coachingVersion===LEGACY_COACHING_VERSION||settings?.voiceProvider==='elevenlabs'?LEGACY_COACHING_VERSION:COACHING_VERSION}
+export const PREVIOUS_COACHING_VERSION='1.1.0';
+export const COACHING_VERSION='1.1.1';
+export const APP_VERSION='1.1.1';
+export function coachingVersion(settings){
+ return settings?.coachingVersionChosen===true&&settings.coachingVersion===LEGACY_COACHING_VERSION?LEGACY_COACHING_VERSION:COACHING_VERSION;
+}
+export function enhancedCoaching(version){return version===COACHING_VERSION||version===PREVIOUS_COACHING_VERSION}
+export function setCuesEnabled(session){return enhancedCoaching(session?.coachingVersion)||session?.setCueUpgrade===true}
+// Keep the exercise list and dose fixed for an unfinished session.
+export function migrateCoaching(state){
+ if(state.settings?.coachingMigration111)return false;
+ state.settings.coachingMigration111=true;
+ state.settings.coachingVersion=COACHING_VERSION;
+ state.settings.coachingVersionChosen=false;
+ if(state.session&&!enhancedCoaching(state.session.coachingVersion))state.session.setCueUpgrade=true;
+ return true;
+}
 export function isSupineHamstring(exercise){return /^supine hamstring stretch(?:\s|$)/i.test(exercise?.name||'')}
 export function recoveryDuration(phase,exercise,version){
- return version===COACHING_VERSION&&isSupineHamstring(exercise)&&phase?.seconds>0?Math.max(0,AUTO_REP_SECONDS-phase.seconds)*1000:0;
+ return enhancedCoaching(version)&&isSupineHamstring(exercise)&&phase?.seconds>0?Math.max(0,AUTO_REP_SECONDS-phase.seconds)*1000:0;
 }
 export function setAnnouncement(set){
  if(!set)return null;
@@ -75,7 +89,7 @@ export function setAnnouncement(set){
 }
 // Local session adaptation; never edit the imported prescription.
 export function coachingExercises(exercises,version){
- if(version!==COACHING_VERSION)return exercises;
+ if(!enhancedCoaching(version))return exercises;
  const result=[];
  for(let i=0;i<exercises.length;i++){
   const e=exercises[i],set=consecutiveSetInfo(exercises,i);
@@ -83,7 +97,7 @@ export function coachingExercises(exercises,version){
    const start=result.length;
    for(const [sideIndex,side] of ['Left','Right'].entries())for(let n=1;n<=3;n++){
     const original=exercises[i+n-1];
-    result.push({...original,name:set.name+' — '+side.toLowerCase()+' leg — set '+n+' of 3',coachingSide:side,coachingSet:{name:set.name,number:n,total:3,start:start+sideIndex*3,introStart:start,side},clarify:'Personal adjustment: three sets of ten per leg. The original prescription did not specify side allocation; confirm this increased total with your physiotherapist.'});
+    result.push({...original,originalCoachingName:original.name,name:set.name+' — '+side.toLowerCase()+' leg — set '+n+' of 3',coachingSide:side,coachingSet:{name:set.name,number:n,total:3,start:start+sideIndex*3,introStart:start,side},clarify:'Personal adjustment: three sets of ten per leg. The original prescription did not specify side allocation; confirm this increased total with your physiotherapist.'});
    }
    i+=2;
   }else result.push(e);
