@@ -51,7 +51,7 @@ function say(t,force=false,onDone=null,approvedTrackId=null,{phoneCue=false,requ
   const choices=speechSynthesis.getVoices();
   u.voice=choices.find(v=>v.voiceURI===state.settings.browserVoiceURI)||choices.find(v=>v.lang.toLowerCase()==='en-au')||choices.find(v=>v.lang.toLowerCase().startsWith('en'))||null;
   u.onend=done;u.onerror=required?cueFailure:done;
-  if(onDone)watchdog=setTimeout(()=>{if(token===speechToken){if(required)cueFailure();else done();speechSynthesis.cancel()}},40000);
+  if(onDone)watchdog=setTimeout(()=>{if(token===speechToken){if(required){cueFailure();speechSynthesis.cancel()}else{speechSynthesis.cancel();done()}}},40000);
   try{speechSynthesis.speak(u)}catch{if(required)cueFailure();else done()}
  };
  if(phoneCue||state.settings.voiceProvider!=='elevenlabs'){fallback();return}
