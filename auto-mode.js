@@ -83,7 +83,7 @@ export function coachingExercises(exercises,version){
    const start=result.length;
    for(const [sideIndex,side] of ['Left','Right'].entries())for(let n=1;n<=3;n++){
     const original=exercises[i+n-1];
-    result.push({...original,name:set.name+' — '+side.toLowerCase()+' leg — set '+n+' of 3',coachingSide:side,coachingSet:{name:set.name,number:n,total:3,start:start+sideIndex*3,introStart:start,side},clarify:[original.clarify,'Personal adjustment: three sets per leg; not a clinician-confirmed dose.'].filter(Boolean).join(' ')});
+    result.push({...original,name:set.name+' — '+side.toLowerCase()+' leg — set '+n+' of 3',coachingSide:side,coachingSet:{name:set.name,number:n,total:3,start:start+sideIndex*3,introStart:start,side},clarify:'Personal adjustment: three sets of ten per leg. The original prescription did not specify side allocation; confirm this increased total with your physiotherapist.'});
    }
    i+=2;
   }else result.push(e);
