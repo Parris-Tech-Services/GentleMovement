@@ -1,0 +1,81 @@
+{
+  "version": "1.1.2",
+  "runtimeCommit": "61366536beef42c2456aa529ed2dd3f342fca0f4",
+  "deployment": "dpl_6ZBh5iB7hfNiAuyZepePmEwdaNZQ",
+  "url": "https://gentle-movement.vercel.app",
+  "browser": "Chromium 390x844, accelerated playback and clock",
+  "inventory": "audio/recordings.json",
+  "verifiedRecordings": 176,
+  "sessions": {
+    "programme 0": [
+      {
+        "label": "online",
+        "history": 1,
+        "recordedPlaybackStarts": 82,
+        "nativeTTS": 0
+      },
+      {
+        "label": "offline after reload",
+        "history": 2,
+        "recordedPlaybackStarts": 82,
+        "nativeTTS": 0
+      }
+    ],
+    "programme 1": [
+      {
+        "label": "online",
+        "history": 1,
+        "recordedPlaybackStarts": 19,
+        "nativeTTS": 0
+      },
+      {
+        "label": "offline after reload",
+        "history": 2,
+        "recordedPlaybackStarts": 19,
+        "nativeTTS": 0
+      }
+    ],
+    "programme 2": [
+      {
+        "label": "online",
+        "history": 1,
+        "recordedPlaybackStarts": 70,
+        "nativeTTS": 0
+      },
+      {
+        "label": "offline after reload",
+        "history": 2,
+        "recordedPlaybackStarts": 70,
+        "nativeTTS": 0
+      }
+    ],
+    "programme 3": [
+      {
+        "label": "online",
+        "history": 1,
+        "recordedPlaybackStarts": 48,
+        "nativeTTS": 0
+      },
+      {
+        "label": "offline after reload",
+        "history": 2,
+        "recordedPlaybackStarts": 48,
+        "nativeTTS": 0
+      }
+    ],
+    "synthetic import": [
+      {
+        "label": "sets online",
+        "history": 1,
+        "recordedPlaybackStarts": 147,
+        "nativeTTS": 0
+      },
+      {
+        "label": "sets offline",
+        "history": 2,
+        "recordedPlaybackStarts": 150,
+        "nativeTTS": 0
+      }
+    ]
+  }
+}

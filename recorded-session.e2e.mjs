@@ -7,8 +7,11 @@ import {readFile} from 'node:fs/promises';
 import {resolve,extname,sep} from 'node:path';
 import {chromium} from 'playwright';
 import {validateArchive} from './archive-schema.js';
+import {programmes,phases} from './data.js';
+const archived=Number(process.env.PROGRAMME||0);
+assert.ok(Number.isInteger(archived)&&programmes[archived]);
 const sets=process.env.TEST_SETS==='1';
-const fixture=sets?validateArchive(JSON.parse(await readFile('tests/recorded-sets.json'))).programmes[0]:null;
+const fixture=sets?validateArchive(JSON.parse(await readFile('tests/recorded-sets.json'))).programmes[0]:archived?{...programmes[archived]}:null;
 if(fixture)fixture.finish=JSON.parse(await readFile('audio/elevenlabs/manifest.json')).clips['Your guided routine is finished. Well done for taking time to move gently.'];
 const root=resolve('.');
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.mp3':'audio/mpeg','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webmanifest':'application/manifest+json'};
@@ -19,8 +22,8 @@ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,he
 const sleep=()=>new Promise(r=>setTimeout(r,35));
 try{
  const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'allow'});
- await context.addInitScript(fixture=>{
-  if(!localStorage.getItem('gentle-motion-v1'))localStorage.setItem('gentle-motion-v1',JSON.stringify({active:fixture?.id||'robins-2026-10-22',session:null,history:[],custom:fixture?[fixture]:[],settings:{voice:true,voiceProvider:'elevenlabs',speed:1,dark:false,font:1,reminders:false,times:[]}}));
+ await context.addInitScript(({fixture,sets})=>{
+  if(!localStorage.getItem('gentle-motion-v1'))localStorage.setItem('gentle-motion-v1',JSON.stringify({active:fixture?.id||'robins-2026-10-22',session:null,history:[],custom:sets?[fixture]:[],settings:{voice:true,voiceProvider:'elevenlabs',speed:1,dark:false,font:1,reminders:false,times:[]}}));
   window.__finish=fixture?fixture.finish:'VO039.mp3';
   window.__audio=[];window.__played=[];window.__tts=0;
   speechSynthesis.speak=()=>{window.__tts++};
@@ -34,7 +37,7 @@ try{
    this.playbackRate.value=5;
    return start.apply(this,args);
   };
- },fixture);
+ },{fixture,sets});
  const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')console.log('Browser:',m.text())});
  await page.clock.install({time:new Date('2026-10-24T01:00:00Z')});
  const appResponse=page.waitForResponse(r=>new URL(r.url()).pathname==='/app.js'&&r.ok());
@@ -47,7 +50,7 @@ try{
  await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
  async function runSession(label){
   await page.getByRole('button',{name:/Start Auto Mode/}).click();
-  if(!sets)await page.getByRole('button',{name:'↻ Hear instructions',exact:true}).click();
+  if(!fixture)await page.getByRole('button',{name:'↻ Hear instructions',exact:true}).click();
   let paused=false,iterations=0,prior=[];const end=Date.now()+180000;
   while(Date.now()<end){
    const info=await page.evaluate(()=>({saved:JSON.parse(localStorage.getItem('gentle-motion-v1')),now:Date.now(),active:window.__audio.some(a=>!a.paused&&!a.ended),tts:window.__tts}));
@@ -81,7 +84,7 @@ try{
   result.played.unshift(...prior);
   assert.equal(result.state.session,null,'The whole routine must finish');
   const record=result.state.history.at(-1);
-  assert.equal(record.status,'complete');assert.equal(record.results.length,sets?12:5);
+  assert.equal(record.status,'complete');assert.equal(record.results.length,sets?12:programmes[archived].exercises.length);
   if(sets){
    assert.deepEqual(record.results.map(r=>r.holdSeconds),[60,60,60,0,0,0,10,10,10,10,10,10]);
    assert.deepEqual(record.results.map(r=>r.steps),[1,1,1,...Array(9).fill(10)]);
@@ -90,10 +93,11 @@ try{
    assert.equal(count('knee-hugs'),1);
    for(const id of ['left','right','hamstring','pelvic-tilt'])assert.equal(count(id),1,id);
   }else{
-  assert.deepEqual(record.results.map(r=>r.steps),[20,10,10,10,0]);
-  assert.deepEqual(record.results.map(r=>r.holdSeconds),[0,300,30,0,0]);
+   const exercises=programmes[archived].exercises;
+   assert.deepEqual(record.results.map(r=>r.steps),exercises.map(e=>phases(e).length));
+   assert.deepEqual(record.results.map(r=>r.holdSeconds),exercises.map(e=>phases(e).reduce((sum,p)=>sum+(p.seconds||0),0)));
   }
-  assert.equal(result.tts,0);assert.ok(result.played.length>=50,'Must really start complete recorded cues');
+  assert.equal(result.tts,0);assert.ok(result.played.length>=(archived?record.results.length:50),'Must really start complete recorded cues');
   assert.deepEqual(errors,[]);
   console.log(JSON.stringify({label,history:result.state.history.length,recordedPlaybackStarts:result.played.length,nativeTTS:result.tts,exerciseSteps:record.results.map(r=>r.steps),holdSeconds:record.results.map(r=>r.holdSeconds),clockAdvances:iterations}));
   return result;

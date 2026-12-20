@@ -224,3 +224,9 @@ App checkpoint https://github.com/Parris-Tech-Services/GentleMovement/blob/wip/g
 2. v1.1.2 removes native playback and precaches narration. Vercel runs npm test before release. Regenerate inventory only after review with node scripts/audio-inventory.mjs --print > audio/recordings.json.
 3. npm test passed 83 tests. Mobile Chromium auto-mode.e2e.mjs and real-time-hold.e2e.mjs passed. recorded-session.e2e.mjs passed online/offline both default and TEST_SETS=1 with zero native starts. Fixed duplicate playing event instrumentation. Extended completion checks for production run.
 Next run CHROMIUM_PATH=/usr/bin/chromium GENTLE_MOVEMENT_URL=https://gentle-movement.vercel.app node recorded-session.e2e.mjs with and without TEST_SETS=1, plus verify-pack.e2e.mjs. Synthetic import covers approved generic cues. Unseen private imports lack guaranteed recordings and must stay local. Production and listening review pending.
+
+## GM #4 — v1.1.2 production verification on main
+
+1. PR #17 merged in 6136653 including 9400583. ParrisVoiceBank master 76c410b.
+2. VERIFIED COMPLETE for all bundled programmes and the synthetic set import on https://gentle-movement.vercel.app at deployment dpl_6ZBh5iB7hfNiAuyZepePmEwdaNZQ. Evidence in completion/recorded-1.1.2.json. production-audio.e2e.mjs, shared-voice.e2e.mjs and verify-pack.e2e.mjs passed. All 176 files matched, decoded and played. Mobile Chromium recorded-session.e2e.mjs plus an archive variant (now integrated via PROGRAMME=1,2,3) completed ten online and offline sessions, zero native starts. Includes interruption, missing audio safety and completion. npm test passed 83. Media and exercise clocks accelerated except separate local real-time-hold.e2e.mjs.
+3. Scope remaining open for private imports outside the verified catalogue and subjective listening on physical devices. Do not upload medical wording. For new generic cues review the spoken result, reconcile the inventory, then repeat the README tests.

@@ -53,7 +53,7 @@
           ]
         }
       ],
-      "notes": "Full saved narration verified. Explicit Phone voice remains selectable. Custom/imported wording outside the saved catalogue pauses recorded Auto Mode rather than silently changing voice. Browser tests accelerate media and clock waits while retaining real MP3 playback. Accountability audit 6 November: historical evidence retained; previous complete status withdrawn because current independent verification and unresolved original audio acceptance have not been established. Do not replace history with invented current receipts."
+      "notes": "See completion/recorded-1.1.2.json for production tests across four bundled programmes and one synthetic import. Native synthesis removed. Unmatched private imports pause for a recording. Physical device listening review pending."
     }
   ]
 }

@@ -33,11 +33,11 @@ Choose **Start Auto Mode** on Today. The app speaks each movement, paces each un
 
 Auto Mode gives the full exercise instruction once, then uses short repetition cues (e.g. “Left side. Repetition three.”). It does not repeat general pacing advice with each repetition; prescribed hold timings remain spoken.
 
-### Coach-style voice cue variation
-Auto Mode now uses a small, predictable vocabulary of real trainer-style count cues (e.g. “Left, seven”, “Right side, rep seven”, “Left, number eight”, “Right, count eight”) rather than speaking the same full sentence every time. Counts and sides remain explicit, short milestone encouragement is occasional, and holds keep their original prescribed durations. Cue variations rotate across exercises and days; because this app does not observe movements, the voice never claims your technique is correct.
+## Recorded coaching in v1.1.2
 
-## Optional prerecorded ElevenLabs MP3 voice pack
-In **Settings → Coaching voice**, choose **ElevenLabs · saved MP3 voice pack**. When a phrase has an MP3 in `audio/elevenlabs/manifest.json`, the app plays it with a normal HTML audio element; an unavailable recording pauses Auto Mode instead of changing voices. **No ElevenLabs API is called by the deployed website** and **no API key goes into GitHub source or Vercel**.
+Naomy plays from local recordings. The app uses the shared voice catalogue and the bundled MP3s. It never calls device speech synthesis. Leave the app online for its first installation so the service worker can cache all 176 narration files. If a clip is missing, Auto Mode pauses. Reconnect and resume to retry. New import wording needs a matching recording or an approved local paraphrase. The app never sends imported instructions to a voice provider.
+
+The current coaching option introduces each group once, announces each set and gives recovery time between short holds. The legacy coaching option retains its original sequencing. Both use recordings.
 
 One-off generation (developer): `npm run voices:plan` previews the exact unique phrases and character count, without charges. Obtain an ElevenLabs voice ID and store `ELEVENLABS_API_KEY` and `ELEVENLABS_VOICE_ID` in **private environment variables**. After approving the expected credit usage, run `GENERATE_VOICES=YES npm run voices:generate` locally. Optional `ELEVENLABS_LIMIT=25` makes a small initial batch to audition before generating all; reruns skip saved MP3s. Review the voice and licensing, then commit only `audio/elevenlabs/*.mp3` and `audio/elevenlabs/manifest.json`. Never commit your API key or private clinical records.
 
@@ -51,10 +51,8 @@ For a one-time voice pack, the default model is now `eleven_multilingual_v2` (ra
 ## Approved Colab audio pack VO021–VO040 (22 October 2026 programme)
 The twenty approved recordings are stored at `audio/elevenlabs/VO021.mp3` through `VO040.mp3`, preserving the originals at repository root. Auto Mode uses the welcome, exercise introductions, exact-count cues, hold reminders, pause reassurance, safety warning and completion announcement where their spoken meaning matches. Remaining counts use the exact-text dynamic MP3 catalogue. Unused reassurance recordings remain available without interrupting exercise timing. Phone speech is available only when explicitly chosen in Settings.
 
-## Complete recorded narration (24 October 2026)
+## Release verification
 
-The saved Naomy voice pack now contains 128 exact-text coaching cues plus the 20 approved physiotherapy tracks. All 50 MP3s from the original Drive ZIP were compared by SHA-256 and preserved unchanged; 98 missing complete phrases were generated once. `scripts/voice-phrases.mjs` enumerates 121 currently emitted built-in phrases, and CI checks that each resolves to a real MP3. Older unused recordings remain available.
+Run `npm test` before release. Vercel runs this check on every build. Review new recordings before refreshing the checksum inventory with `node scripts/audio-inventory.mjs --print > audio/recordings.json`. Keep the shared master in ParrisVoiceBank. Update the offline list in sw.js for any new files outside the indexed pack, and bump both app and cache versions.
 
-Auto Mode uses a finite set of side/count/hold sentences, so the date cannot introduce an unrecorded wording variant. ElevenLabs mode never silently switches to device speech: an unavailable recording pauses Auto Mode with an explanation. Phone voice remains an explicit Settings choice. Custom/imported wording outside this saved catalogue may require that explicit choice. Repeating instructions preserves the pending timed step instead of stranding the session. Losing visibility still pauses the session. Clinical doses are unchanged.
-
-The service worker installs all 148 MP3 assets with the app shell before reporting offline readiness. `node recorded-session.e2e.mjs` checks complete online and offline-reload sessions with real MP3 decoding, pause/resume, repeated instructions, exact hold totals, saved history and zero native TTS calls. Its media playback and clock waits are accelerated for test duration; it does not fake Audio completion events. A separate failed-audio scenario verifies safe pausing.
+With Playwright and Chromium installed, run `node recorded-session.e2e.mjs` for a complete online and offline session. Use `PROGRAMME=1`, `2` or `3` for the other stored programmes and `TEST_SETS=1` for the synthetic three-movement import. These tests accelerate the clock and media. `node real-time-hold.e2e.mjs` tests an uninterrupted clock with pause and resume. Set `GENTLE_MOVEMENT_URL=https://gentle-movement.vercel.app` for live recorded-session checks and run `node verify-pack.e2e.mjs` to verify each production MP3 against the local inventory.
