@@ -1,7 +1,7 @@
 // Finite narration catalogue shared by generation and coverage verification.
 import {programmeArchive} from '../programmes.js';
 import {phases} from '../data.js';
-import {autoPhasePrompt,autoUnspecifiedPrompt} from '../auto-mode.js';
+import {autoPhasePrompt,autoUnspecifiedPrompt,setAnnouncement} from '../auto-mode.js';
 import {PREMIUM_SAMPLE} from '../premium-voice.js';
 export const APP_PHRASES=[PREMIUM_SAMPLE,
  'Your guided routine is finished. Well done for taking time to move gently.',
@@ -25,6 +25,11 @@ export const APP_PHRASES=[PREMIUM_SAMPLE,
 ];
 export function voicePhrasePlan(){
  const phrases=new Set(APP_PHRASES);
+ // Generic cues only: never upload private exercise wording from imported programmes.
+ for(let number=1;number<=30;number++)phrases.add(setAnnouncement({number}));
+ for(const side of ['Left','Right'])phrases.add(setAnnouncement({number:1,side}));
+ for(const seconds of [1,30,60])phrases.add('Hold for '+seconds+' seconds.');
+ phrases.add('After each count, hold for one second, then gently release and recover until the next count.');
  for(const p of programmeArchive)for(const e of p.exercises){
   phrases.add(e.text);
   const steps=phases(e);
