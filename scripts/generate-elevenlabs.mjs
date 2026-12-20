@@ -1,3 +1,4 @@
+import {recordedMovementSequence} from '../premium-voice.js';
 // Explicit, one-time, resumable generator. No runtime API: commit the MP3s & manifest afterwards.
 // PLAN: npm run voices:plan
 // GENERATE: ELEVENLABS_API_KEY and ELEVENLABS_VOICE_ID in local environment,
@@ -29,6 +30,7 @@ if(!Number.isInteger(limit)||limit<1)throw Error('ELEVENLABS_LIMIT must be a pos
 for(const text of phrases){
  const file=createHash('sha256').update(text).digest('hex')+'.mp3';
  try{await access(path.join(out,file));clips[text]=file;skipped++;continue}catch{}
+ if(await recordedMovementSequence({clips},text)){skipped++;continue}
  if(made>=limit)break;
  const response=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+encodeURIComponent(voice)+'?output_format=mp3_44100_128',{
   method:'POST',

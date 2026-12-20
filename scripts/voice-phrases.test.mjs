@@ -4,7 +4,7 @@ import {voicePhrasePlan} from './voice-phrases.mjs';
 import {programmeArchive} from '../programmes.js';
 import {phases} from '../data.js';
 import {autoPhasePrompt} from '../auto-mode.js';
-import {PREMIUM_SAMPLE} from '../premium-voice.js';
+import {PREMIUM_SAMPLE,premiumAssetFor,recordedMovementSequence} from '../premium-voice.js';
 test('one-time track planner covers every stored Auto Mode phrase and retains no secrets',()=>{
  const list=voicePhrasePlan(),sets=new Set(list);
  assert.ok(list.length>100,'there must be real variety in clips');
@@ -21,8 +21,9 @@ test('every built-in narrated phrase has an actual saved MP3',async()=>{
  const {readFile,stat}=await import('node:fs/promises');
  const manifest=JSON.parse(await readFile(new URL('../audio/elevenlabs/manifest.json',import.meta.url),'utf8'));
  for(const phrase of voicePhrasePlan()){
-  assert.ok(manifest.clips[phrase],'Missing recording: '+phrase);
-  const info=await stat(new URL('../audio/elevenlabs/'+manifest.clips[phrase],import.meta.url));
-  assert.ok(info.size>1024,'Empty recording: '+phrase);
+  const exact=premiumAssetFor(manifest,phrase);
+  const paths=exact?[exact]:await recordedMovementSequence(manifest,phrase);
+  assert.ok(paths?.length,'Missing recording: '+phrase);
+  for(const file of paths)assert.ok((await stat(file)).size>1024,'Empty recording: '+phrase);
  }
 });

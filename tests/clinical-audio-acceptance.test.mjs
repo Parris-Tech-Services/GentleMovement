@@ -55,11 +55,9 @@ test('modified repetition count must not be silently treated as a known recordin
  const resolved=premiumAssetFor(manifest,newCue);
  assert.ok(resolved===null||(resolved.startsWith('./audio/elevenlabs/')&&resolved.endsWith('.mp3')&&resolved.length===String('./audio/elevenlabs/').length+64+4));
 });
-test('recorded-only mode never invokes device TTS from its failure branch',()=>{
- const i=app.indexOf('const fallback=()=>{');const j=app.indexOf("if(!('speechSynthesis'in window))",i);
- assert.ok(i>0&&j>i);
- const branch=app.slice(i,j);assert.match(branch,/voiceProvider==='elevenlabs'/);
+test('missing narration pauses without native synthesis',()=>{
+ const branch=app.slice(app.indexOf('const fallback=()=>{'),app.indexOf('const playPremium='));
  assert.match(branch,/Recording unavailable/);
- assert.doesNotMatch(branch,/speechSynthesis\.speak/);
- assert.match(app,/if\(state\.settings\.voiceProvider!=='elevenlabs'\)\{fallback\(\);return\}/);
+ assert.match(branch,/state\.session\.paused=true/);
+ assert.doesNotMatch(app,/speechSynthesis|SpeechSynthesisUtterance/);
 });

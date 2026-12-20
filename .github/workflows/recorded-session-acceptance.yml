@@ -8,6 +8,10 @@ on:
       - "real-time-hold.e2e.mjs"
       - "tests/clinical-audio-acceptance.test.mjs"
       - "auto-mode.js"
+      - "audio/**"
+      - "premium-voice.js"
+      - "sw.js"
+      - "scripts/voice-phrases.mjs"
       - "app.js"
       - "programmes.js"
       - "domain.test.mjs"
@@ -32,7 +36,7 @@ jobs:
         with:
           node-version: '22'
       - name: Clinical timing and recorded-only regression
-        run: node --test tests/clinical-audio-acceptance.test.mjs
+        run: npm test
       - name: Install Chromium testing tools
         run: npm install --no-save playwright@1.60.0
       - name: Install Chromium browser
@@ -48,4 +52,8 @@ jobs:
       - name: Wall-clock 30-second hold with real recorded audio
         run: node real-time-hold.e2e.mjs
       - name: Decode real MP3s across complete online and offline sessions
+        run: node recorded-session.e2e.mjs
+      - name: Complete imported groups including every side and hold
+        env:
+          TEST_SETS: '1'
         run: node recorded-session.e2e.mjs

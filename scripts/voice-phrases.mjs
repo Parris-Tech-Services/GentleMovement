@@ -24,12 +24,12 @@ export const APP_PHRASES=[PREMIUM_SAMPLE,
  'Pausing is fine. Resume when you are ready, or stop the session if the exercise is aggravating your symptoms.'
 ];
 export function voicePhrasePlan(){
- const phrases=new Set(APP_PHRASES);
+ const phrases=new Set([...APP_PHRASES,'Release.']);
  // Generic cues only: never upload private exercise wording from imported programmes.
  for(let number=1;number<=30;number++)phrases.add(setAnnouncement({number}));
  for(const side of ['Left','Right'])phrases.add(setAnnouncement({number:1,side}));
  for(const seconds of [1,30,60])phrases.add('Hold for '+seconds+' seconds.');
- phrases.add('After each count, hold for one second, then gently release and recover until the next count.');
+ phrases.add('After each count, hold for one second, then release.');
  for(const p of programmeArchive)for(const e of p.exercises){
   phrases.add(e.text);
   const steps=phases(e);

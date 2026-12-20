@@ -67,18 +67,6 @@ export async function loadVoiceBank(manifestURL, options={}) {
   const manifest=validateManifest(await response.json())
   return new VoiceBank({...options,manifest,baseURL:new URL('./',url).href,backend:options.backend||new WebAudioBackend()})
 }
-export function deviceSpeechFallback(text,{signal,volume,locale}) {
-  return new Promise((resolve,reject)=>{
-    if(!globalThis.speechSynthesis) return reject(new Error('Device speech is unavailable'))
-    const utterance=new SpeechSynthesisUtterance(text);utterance.lang=locale;utterance.volume=volume
-    const done=()=>{signal.removeEventListener('abort',abort);resolve()}
-    const abort=()=>{speechSynthesis.cancel();done()}
-    if(signal.aborted)return resolve()
-    signal.addEventListener('abort',abort,{once:true});utterance.onend=done
-    utterance.onerror=e=>{signal.removeEventListener('abort',abort);reject(new Error(e.error))}
-    speechSynthesis.speak(utterance)
-  })
-}
 // Explicitly configured only. It never calls ElevenLabs or any paid generation endpoint.
 export function httpNeuralFallback(endpoint,{maxCached=20}={}) {
   const cache=new Map()

@@ -42,5 +42,5 @@ export function mergeImportedArchive(state,candidate,phoneVoice,{savePartial=fal
  const ids=new Set(candidate.programmes.map(p=>p.id));
  const notes=[...(state.advice||[])];
  for(const note of candidate.notes){if(!notes.some(n=>JSON.stringify(n)===JSON.stringify(note)))notes.push(note);}
- return {...state,history,session:null,custom:[...state.custom.filter(p=>!ids.has(p.id)),...candidate.programmes],advice:notes,active:candidate.programmes[0].id,settings:phoneVoice?{...state.settings,voice:true,voiceProvider:'browser',audioPack20261023:true}:state.settings};
+ return {...state,history,session:null,custom:[...state.custom.filter(p=>!ids.has(p.id)),...candidate.programmes],advice:notes,active:candidate.programmes[0].id,settings:phoneVoice?{...state.settings,voice:true,voiceProvider:'elevenlabs',audioPack20261023:true}:state.settings};
 }
