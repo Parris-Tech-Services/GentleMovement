@@ -63,7 +63,7 @@ export function autoSetPhasePrompt(phase,exercise,set,previousPhase){
 export const LEGACY_COACHING_VERSION='1.0.0';
 export const PREVIOUS_COACHING_VERSION='1.1.0';
 export const COACHING_VERSION='1.1.1';
-export const APP_VERSION='1.1.1';
+export const APP_VERSION='1.1.2';
 export function coachingVersion(settings){
  return settings?.coachingVersionChosen===true&&settings.coachingVersion===LEGACY_COACHING_VERSION?LEGACY_COACHING_VERSION:COACHING_VERSION;
 }
