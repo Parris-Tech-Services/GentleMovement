@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "programmes": [
+    {
+      "date": "2026-01-01",
+      "name": "Recorded sets test",
+      "exercises": [
+        {
+          "name": "Bilateral knee hugs — set 1 of 3",
+          "text": "Lie on your back with your knees bent. Bring one knee towards your chest, then the other. Gently hug both knees as close as feels comfortable.",
+          "reps": 1,
+          "hold": 60,
+          "each": true
+        },
+        {
+          "name": "Bilateral knee hugs — set 2 of 3",
+          "text": "Lie on your back with your knees bent. Bring one knee towards your chest, then the other. Gently hug both knees as close as feels comfortable.",
+          "reps": 1,
+          "hold": 60,
+          "each": true
+        },
+        {
+          "name": "Bilateral knee hugs — set 3 of 3",
+          "text": "Lie on your back with your knees bent. Bring one knee towards your chest, then the other. Gently hug both knees as close as feels comfortable.",
+          "reps": 1,
+          "hold": 60,
+          "each": true
+        },
+        {
+          "name": "Posterior pelvic tilt — set 1 of 3",
+          "text": "Lie on your back, with knees bent and feet flat. Breathe evenly. Gently press your feet into the floor, tilting your pubic bone towards your chin. Let your pelvis roll until your hips lift slightly, keeping your spine relaxed. Slowly lower back to the starting position.",
+          "reps": 10,
+          "hold": 0,
+          "each": true
+        },
+        {
+          "name": "Posterior pelvic tilt — set 2 of 3",
+          "text": "Lie on your back, with knees bent and feet flat. Breathe evenly. Gently press your feet into the floor, tilting your pubic bone towards your chin. Let your pelvis roll until your hips lift slightly, keeping your spine relaxed. Slowly lower back to the starting position.",
+          "reps": 10,
+          "hold": 0,
+          "each": true
+        },
+        {
+          "name": "Posterior pelvic tilt — set 3 of 3",
+          "text": "Lie on your back, with knees bent and feet flat. Breathe evenly. Gently press your feet into the floor, tilting your pubic bone towards your chin. Let your pelvis roll until your hips lift slightly, keeping your spine relaxed. Slowly lower back to the starting position.",
+          "reps": 10,
+          "hold": 0,
+          "each": true
+        },
+        {
+          "name": "Supine hamstring stretch — set 1 of 3",
+          "text": "Lie on your back with legs straight. Bend one knee towards your chest. Clasp your hands behind your thigh, arms straight, and relax your upper body. Slowly straighten your knee, foot towards the ceiling, until you feel a stretch behind your thigh.",
+          "reps": 10,
+          "hold": 1,
+          "each": true
+        },
+        {
+          "name": "Supine hamstring stretch — set 2 of 3",
+          "text": "Lie on your back with legs straight. Bend one knee towards your chest. Clasp your hands behind your thigh, arms straight, and relax your upper body. Slowly straighten your knee, foot towards the ceiling, until you feel a stretch behind your thigh.",
+          "reps": 10,
+          "hold": 1,
+          "each": true
+        },
+        {
+          "name": "Supine hamstring stretch — set 3 of 3",
+          "text": "Lie on your back with legs straight. Bend one knee towards your chest. Clasp your hands behind your thigh, arms straight, and relax your upper body. Slowly straighten your knee, foot towards the ceiling, until you feel a stretch behind your thigh.",
+          "reps": 10,
+          "hold": 1,
+          "each": true
+        }
+      ]
+    }
+  ]
+}

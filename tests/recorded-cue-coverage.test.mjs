@@ -38,11 +38,9 @@ test('reported Auto Mode cue coverage reflects real exercises and exact captions
   console.log(JSON.stringify({totalCues:phasesChecked,approvedTrackMappings:approved,exactManifestCues:exact,unmapped:missing.length,examples:missing.slice(0,15)}));
   assert.deepEqual(missing,[], 'Every current Auto Mode cue must resolve to an exact recording or an approved clip; missing: '+JSON.stringify(missing.slice(0,20)));
 });
-test('recorded-only failure explicitly reports unavailable audio rather than device TTS',()=>{
-  const branch=app.slice(app.indexOf('const fallback=()=>{'),app.indexOf('if(!(\'speechSynthesis\'in window))'));
-  assert.match(branch,/voiceProvider==='elevenlabs'/);
-  assert.match(branch,/Recording unavailable/);
-  assert.match(branch,/state\.session\.paused=true/);
-  assert.doesNotMatch(branch,/speechSynthesis\.speak/);
-  assert.match(app,/if\(state\.settings\.voiceProvider!=='elevenlabs'\)\{fallback\(\);return\}/);
+test('missing narration pauses without native synthesis',()=>{
+ const branch=app.slice(app.indexOf('const fallback=()=>{'),app.indexOf('const playPremium='));
+ assert.match(branch,/Recording unavailable/);
+ assert.match(branch,/state\.session\.paused=true/);
+ assert.doesNotMatch(app,/speechSynthesis|SpeechSynthesisUtterance/);
 });

@@ -213,3 +213,14 @@ Operational demonstration: exact repair head 3e54de2d passed automatic PR report
 
 
 Repair scope RELEASED: PR https://github.com/Parris-Tech-Services/GentleMovement/pull/8 merged as dd765cf4b654289462f9d96d58a7e159fe695118. All seven source/test/ledger/doc/workflow blob hashes match independently tested local bytes; checkpoint read back from canonical main. Automatic main completion run https://github.com/Parris-Tech-Services/GentleMovement/actions/runs/42121173915 SUCCESS; expected strict negative run42120878900 remains historical proof. Main Pages build/deploy run42121172636 also succeeded, but this is a gate-only repair and does not close original audio/browser/physical-device acceptance. Branch-protection read returned403 Resource not accessible by integration; rulesets list empty, so mandatory merge-blocking cannot be certified through this connection. Full cross-project mission PARTIALLY COMPLETE. Continue original unmet acceptance from ledger and audio task registry; do not relabel them complete from this repair.
+
+## GM #4 PARTIALLY COMPLETE — wip/gm-recorded
+1. Audit PR 17 and reconcile Naomy assets (in progress).
+2. Cover routine prompts offline and prevent device speech.
+3. Test, release and verify https://gentle-movement.vercel.app (pending).
+App checkpoint https://github.com/Parris-Tech-Services/GentleMovement/blob/wip/gm-recorded/WORK_CHECKPOINT.md
+
+1. PR #17 (8341466) incorporated. ParrisVoiceBank main 76c410b holds the Naomy Set master and aligned excerpts. Reused verified starter words, approved tracks and existing local recordings. No Cartesia generation required.
+2. v1.1.2 removes native playback and precaches narration. Vercel runs npm test before release. Regenerate inventory only after review with node scripts/audio-inventory.mjs --print > audio/recordings.json.
+3. npm test passed 83 tests. Mobile Chromium auto-mode.e2e.mjs and real-time-hold.e2e.mjs passed. recorded-session.e2e.mjs passed online/offline both default and TEST_SETS=1 with zero native starts. Fixed duplicate playing event instrumentation. Extended completion checks for production run.
+Next run CHROMIUM_PATH=/usr/bin/chromium GENTLE_MOVEMENT_URL=https://gentle-movement.vercel.app node recorded-session.e2e.mjs with and without TEST_SETS=1, plus verify-pack.e2e.mjs. Synthetic import covers approved generic cues. Unseen private imports lack guaranteed recordings and must stay local. Production and listening review pending.

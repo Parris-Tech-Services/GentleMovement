@@ -5,7 +5,7 @@ import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {chromium} from 'playwright';
 const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.webmanifest':'application/manifest+json'};
-const allowed=new Set(['voicebank/src/index.js','voicebank/src/browser.js','voicebank/adapters/gentle-movement.js','audio/voicebank-manifest.json','index.html','app.js','auto-mode.js','coach-tracks.js','premium-voice.js','data.js','programmes.js','archive-schema.js','exercise-feedback.js','clinician-report.js','clinician-report-view.js','movement-guides.js','style.css','sw.js','icon.svg','icon-192.png','icon-512.png','manifest.webmanifest']);
+const allowed=new Set(['chill-music.js','voicebank/src/index.js','voicebank/src/browser.js','voicebank/adapters/gentle-movement.js','audio/voicebank-manifest.json','index.html','app.js','auto-mode.js','coach-tracks.js','premium-voice.js','data.js','programmes.js','archive-schema.js','exercise-feedback.js','clinician-report.js','clinician-report-view.js','movement-guides.js','style.css','sw.js','icon.svg','icon-192.png','icon-512.png','manifest.webmanifest']);
 const server=createServer(async(req,res)=>{
   const file=(req.url||'/').split('?')[0].replace(/^\//,'')||'index.html';
   if(!allowed.has(file)&&file!=='audio/elevenlabs/manifest.json'&&!/^audio\/elevenlabs\/(?:VO0(?:2[1-9]|3[0-9]|40)|[a-f0-9]{64})\.mp3$/.test(file)){res.writeHead(404);res.end('Not found');return;}
@@ -13,7 +13,7 @@ const server=createServer(async(req,res)=>{
   catch{res.writeHead(404);res.end('Missing file');}
 });
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
-const browser=await chromium.launch({headless:true});
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,headless:true});
 try{
   const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
   await context.addInitScript(()=>{
@@ -23,8 +23,8 @@ try{
   await page.clock.install({time:new Date('2026-10-23T01:00:00Z')});
   await page.goto('http://127.0.0.1:'+server.address().port+'/#today');
   await page.locator('nav a[href="#settings"]').click();
-  await page.locator('#voiceProvider').selectOption('elevenlabs');
-  assert.equal(await page.locator('#voiceProvider').inputValue(),'elevenlabs');
+  await page.locator('#premium-status').waitFor();
+  assert.equal(await page.locator('#browserVoice').count(),0);
   // A tap on the sample should request the actual uploaded MP3, not synthetic TTS.
   const audioRequest=page.waitForRequest(r=>r.url().endsWith('/audio/elevenlabs/VO021.mp3'),{timeout:10000});
   await page.getByRole('button',{name:'Hear a sample'}).click();
